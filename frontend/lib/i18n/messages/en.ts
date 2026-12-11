@@ -325,7 +325,7 @@ export const en = {
   },
   onboarding: {
     title: 'Onboarding Inbox',
-    subtitle: '{total} leads · {approved} approved · {rejected} rejected',
+    subtitle: '{total} leads in the pipeline',
     statsTotal: '{n} total leads',
     statsApproved: '{n} approved',
     statsUnderReview: '{n} under review',
@@ -340,6 +340,7 @@ export const en = {
     reject: 'Reject',
     decisionApproved: 'Approved',
     decisionRejected: 'Rejected',
+    decisionContract: 'Contract sent',
   },
   sla: {
     resolved: 'Resolved',

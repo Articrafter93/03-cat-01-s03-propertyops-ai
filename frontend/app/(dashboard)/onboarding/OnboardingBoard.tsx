@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ScoreBadge } from "@/components/ui/ScoreBadge";
 import { Separator } from "@/components/ui/separator";
-import { Mail, Phone, Check, X, Briefcase, TrendingUp } from "lucide-react";
+import { Mail, Phone, Check, X, Briefcase, TrendingUp, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDict } from "@/lib/i18n/client";
 import { fmtRelativeTime } from "@/lib/i18n/format";
@@ -19,6 +19,16 @@ const KANBAN_COLUMNS: { key: "new" | "review" | "approved" | "contract"; labelKe
 
 type Decision = "approved" | "rejected" | null;
 type Bucket = "new" | "review" | "approved" | "contract" | "rejected";
+/** What a card shows: a decision taken here, one already in the seed, or nothing yet. */
+type CardState = Decision | "contract";
+
+/** Decisions the seed already records; a card that has one shows it and offers no buttons. */
+function seedState(lead: Lead): CardState {
+  if (lead.status === "Auto-Aprobado") return "approved";
+  if (lead.status === "Contrato Enviado") return "contract";
+  if (lead.status === "Rechazado") return "rejected";
+  return null;
+}
 
 function bucketFor(lead: Lead, decision: Decision): Bucket {
   if (decision === "approved") return "approved";
@@ -79,7 +89,7 @@ export function OnboardingBoard({ leads, locale }: { leads: Lead[]; locale: Loca
                     key={lead.id}
                     lead={lead}
                     locale={locale}
-                    decision={decisions[lead.id] ?? null}
+                    state={decisions[lead.id] ?? seedState(lead)}
                     onApprove={() => setDecisions((d) => ({ ...d, [lead.id]: "approved" }))}
                     onReject={() => setDecisions((d) => ({ ...d, [lead.id]: "rejected" }))}
                   />
@@ -96,20 +106,27 @@ export function OnboardingBoard({ leads, locale }: { leads: Lead[]; locale: Loca
 function LeadCard({
   lead,
   locale,
-  decision,
+  state,
   onApprove,
   onReject,
 }: {
   lead: Lead;
   locale: Locale;
-  decision: Decision;
+  state: CardState;
   onApprove: () => void;
   onReject: () => void;
 }) {
   const dict = useDict();
   const t = dict.onboarding;
   const employment = dict.seedContent.employment;
-  const isDecided = decision !== null;
+  const pill =
+    state === "approved"
+      ? { classes: "bg-green-50 text-green-700 border-green-200", Icon: Check, label: t.decisionApproved }
+      : state === "contract"
+        ? { classes: "bg-teal-50 text-teal-700 border-teal-200", Icon: Send, label: t.decisionContract }
+        : state === "rejected"
+          ? { classes: "bg-red-50 text-red-700 border-red-200", Icon: X, label: t.decisionRejected }
+          : null;
 
   return (
     <div className="bg-white rounded-lg border border-border p-4 space-y-3 hover:shadow-sm transition-shadow">
@@ -139,17 +156,10 @@ function LeadCard({
         </div>
       </div>
       <Separator />
-      {isDecided ? (
-        <div
-          className={cn(
-            "flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded-md border",
-            decision === "approved"
-              ? "bg-green-50 text-green-700 border-green-200"
-              : "bg-red-50 text-red-700 border-red-200"
-          )}
-        >
-          {decision === "approved" ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
-          {decision === "approved" ? t.decisionApproved : t.decisionRejected}
+      {pill ? (
+        <div className={cn("flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded-md border", pill.classes)}>
+          <pill.Icon className="w-3 h-3" />
+          {pill.label}
         </div>
       ) : (
         <div className="flex items-center gap-2">

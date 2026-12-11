@@ -327,7 +327,7 @@ export const es: typeof en = {
   },
   onboarding: {
     title: 'Bandeja de Onboarding',
-    subtitle: '{total} leads · {approved} aprobados · {rejected} rechazados',
+    subtitle: '{total} leads en el embudo',
     statsTotal: '{n} leads totales',
     statsApproved: '{n} aprobados',
     statsUnderReview: '{n} en revisión',
@@ -342,6 +342,7 @@ export const es: typeof en = {
     reject: 'Rechazar',
     decisionApproved: 'Aprobado',
     decisionRejected: 'Rechazado',
+    decisionContract: 'Contrato enviado',
   },
   sla: {
     resolved: 'Resuelto',
