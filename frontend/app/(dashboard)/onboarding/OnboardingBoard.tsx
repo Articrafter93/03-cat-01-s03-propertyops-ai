@@ -10,11 +10,14 @@ import { fmtRelativeTime } from "@/lib/i18n/format";
 import type { Lead } from "@/lib/types";
 import type { Locale } from "@/lib/i18n/config";
 
-const KANBAN_COLUMNS: { key: "new" | "review" | "approved" | "contract"; labelKey: "colNew" | "colReview" | "colApproved" | "colContract"; color: string }[] = [
+// Rejected leads get their own column, so a rejection (from the seed or from a click) never makes a
+// card vanish from the board.
+const KANBAN_COLUMNS: { key: "new" | "review" | "approved" | "contract" | "rejected"; labelKey: "colNew" | "colReview" | "colApproved" | "colContract" | "decisionRejected"; color: string }[] = [
   { key: "new", labelKey: "colNew", color: "#f59e0b" },
   { key: "review", labelKey: "colReview", color: "#3b82f6" },
   { key: "approved", labelKey: "colApproved", color: "#10b981" },
   { key: "contract", labelKey: "colContract", color: "#1a7070" },
+  { key: "rejected", labelKey: "decisionRejected", color: "#dc2626" },
 ];
 
 type Decision = "approved" | "rejected" | null;
@@ -72,7 +75,7 @@ export function OnboardingBoard({ leads, locale }: { leads: Lead[]; locale: Loca
       {/* Kanban */}
       {/* items-start: each column is as tall as its cards; with h-full the two rows of the 2-column
           layout were stretched to the viewport and left a large gap between them. */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-4 items-start">
         {KANBAN_COLUMNS.map((col) => {
           const colLeads = buckets[col.key];
           return (

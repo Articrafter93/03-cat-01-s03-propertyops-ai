@@ -40,7 +40,9 @@ export async function TopBar({ title, subtitle }: TopBarProps) {
           className="relative p-1.5 rounded-md hover:bg-muted transition-colors"
         >
           <Bell className="w-4 h-4 text-muted-foreground" />
-          <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-destructive" />
+          {incidentCounts().unresolved > 0 && (
+            <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-destructive" />
+          )}
         </Link>
       </div>
     </header>

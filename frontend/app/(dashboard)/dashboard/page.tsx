@@ -40,8 +40,8 @@ export default async function DashboardPage() {
   const d = dict.dashboard;
 
   const latest = kpi_history[kpi_history.length - 1];
-  // The deltas read "vs previous month", so the baseline is the first point of the 30-day
-  // series (2026-03-26), one month before the latest (2026-04-24). The old `length - 8`
+  // The occupancy delta reads "vs previous month", so its baseline is the first point of the
+  // 30-day series (2026-03-26), one month before the latest (2026-04-24). The old `length - 8`
   // point was only a week back.
   const monthAgo = kpi_history[0] ?? latest;
   const occupancy = occupancySnapshot(rooms);
@@ -51,8 +51,12 @@ export default async function DashboardPage() {
   const pendingPayments = payments.filter((p) => p.status === "Pendiente" || p.status === "Vencido").length;
   const activeTenantsCount = tenants.filter((t) => t.status === "Active").length;
   const checkoutTenantsCount = tenants.filter((t) => t.status === "Checkout").length;
-  const revenueMonthly = latest.revenue;
-  const revenueDelta = monthAgo.revenue ? Math.round(((revenueMonthly - monthAgo.revenue) / monthAgo.revenue) * 100) : 0;
+  // Revenue comes from the same monthly totals the "Revenue by property" chart draws, so the KPI
+  // and the chart next to it cannot disagree: this month (Apr) against the previous one (Mar).
+  const monthTotal = (m?: { prop001: number; prop002: number }) => (m ? m.prop001 + m.prop002 : 0);
+  const revenueMonthly = monthTotal(revenue_by_property[revenue_by_property.length - 1]);
+  const prevMonthRevenue = monthTotal(revenue_by_property[revenue_by_property.length - 2]);
+  const revenueDelta = prevMonthRevenue ? Math.round(((revenueMonthly - prevMonthRevenue) / prevMonthRevenue) * 100) : 0;
   const trendOf = (delta: number) => (delta > 0 ? "up" : delta < 0 ? "down" : "neutral");
 
   return (

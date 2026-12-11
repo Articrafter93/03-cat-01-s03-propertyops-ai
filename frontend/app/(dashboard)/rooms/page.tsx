@@ -66,7 +66,7 @@ export default async function HabitacionesPage() {
                           </div>
                           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                             <User className="w-3 h-3" />
-                            <span>{tenant ? tenant.full_name : t.available}</span>
+                            <span>{tenant ? tenant.full_name : room.status === "Maintenance" ? dict.statuses.Maintenance : t.available}</span>
                           </div>
                         </div>
                       </Card>
