@@ -27,7 +27,6 @@ Next.js 16 (App Router, React Server Components) reads a fully typed static seed
 - Next.js / TypeScript / Tailwind v4 / shadcn/ui / Recharts — libraries, no service cost
 - Playwright — smoke + verification, no cost
 - Vercel (hobby) — `GRATIS_INDEFINIDO` (deployment + public verification, no paid tier)
-
 - Better Stack (free plan) — `GRATIS_INDEFINIDO`: uptime monitor and error tracking (Better Stack Errors through the Sentry SDK)
 
 No database and no metered services. The only third-party key is the public error-tracking DSN, which ships in the browser by design; the demo runs indefinitely at zero cost.

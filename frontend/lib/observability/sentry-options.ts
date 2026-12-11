@@ -53,7 +53,8 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
   for (const exception of event.exception?.values ?? []) {
     if (exception.value) exception.value = maskPersonalData(exception.value);
     // Local variable values of each stack frame (server side): a frame inside a tenant lookup would
-    // carry the record itself. dataCollection already turns them off; this catches anything left.
+    // carry the record itself. The SDK only records them when includeLocalVariables is turned on,
+    // which this app never does; this delete keeps them out even if someone turns it on later.
     for (const frame of exception.stacktrace?.frames ?? []) delete frame.vars;
   }
   if (typeof event.message === "string") event.message = maskPersonalData(event.message);
@@ -84,11 +85,14 @@ export function sentryOptions(dsn: string | undefined, environment: string | und
       urlQueryParams: false,
       httpBodies: [],
       httpHeaders: { request: { allow: ["user-agent"] }, response: false },
-      // On the server the SDK records the local variables of every stack frame by default.
+      // The demo has no local-variable capture, database client, GraphQL, queue or AI integration
+      // today. The SDK defaults all of these to "collect", so they stay off: turning one of those
+      // integrations on later must not start sending variable values, query data, operation
+      // variables, task arguments or prompts with error reports.
       stackFrameVariables: false,
-      // The demo has no database client or AI integration today; these stay off so adding one later
-      // does not start sending query data or prompts with error reports.
       databaseQueryData: false,
+      graphQL: { document: false, variables: false },
+      queues: false,
       genAI: { inputs: false, outputs: false },
     },
     // Errors only. No performance traces and no session replay: they would spend the free quota and

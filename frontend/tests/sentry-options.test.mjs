@@ -80,9 +80,12 @@ test('sentryOptions stays off without a DSN, collects no user data and sends no 
     urlQueryParams: false,
     httpBodies: [],
     httpHeaders: { request: { allow: ['user-agent'] }, response: false },
-    // Server-side local variables, database query data and AI prompts/outputs stay off as well.
+    // Frame variables, database query data, GraphQL operations, queue arguments and AI prompts/outputs
+    // stay off as well, in case one of those integrations is turned on later.
     stackFrameVariables: false,
     databaseQueryData: false,
+    graphQL: { document: false, variables: false },
+    queues: false,
     genAI: { inputs: false, outputs: false },
   })
 })

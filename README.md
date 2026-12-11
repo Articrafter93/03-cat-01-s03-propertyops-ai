@@ -37,10 +37,13 @@ Executive dashboard for managing rooms-for-rent operations — covering the full
   public showcase does, with two published demo accounts): the proxy and the server helpers share one rule (`lib/roles.ts`), so without the flag no cookie
   opens a page, and an email that is not a demo account gets no role instead of a default.
 - **Error reports carry no personal data** — errors from the browser, the server and the proxy go to
-  Better Stack Errors through the Sentry SDK, but a shared `beforeSend` strips the request body,
-  cookies, query string, IP, user and any context the SDK did not add, and masks e-mail addresses and
-  phone-like numbers (`lib/observability/sentry-options.ts`, covered by `tests/sentry-options.test.mjs`).
-  Traces and session replay stay off, and without a DSN the SDK does nothing.
+  Better Stack Errors through the Sentry SDK. The SDK's `dataCollection` option is set to collect no
+  user info (so the ingest is told not to infer the visitor's IP), no cookies, query string or bodies,
+  and only the `user-agent` request header. A shared `beforeSend` then removes, as a second line, the
+  request body, cookies, query string, every header outside that allowlist, the user, stack-frame
+  variables and any context the SDK did not add, and masks e-mail addresses and phone-like numbers
+  (`lib/observability/sentry-options.ts`, covered by `tests/sentry-options.test.mjs`). Traces and
+  session replay stay off, and without a DSN the SDK does nothing.
 - **Signed session cookie with a per-build key** — the cookie carries the email plus an
   HMAC-SHA256 signature (`lib/session-token.ts`), so it cannot be forged by editing it. The key is
   generated when the build starts (`next.config.ts`) and inlined at compile time into one module,
