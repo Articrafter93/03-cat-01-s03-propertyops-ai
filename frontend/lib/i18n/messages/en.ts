@@ -35,6 +35,9 @@ export const en = {
     automations: 'Automations',
     myIncidents: 'My Incidents',
     signOut: 'Sign out',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    menuTitle: 'Navigation',
   },
   roles: {
     admin: 'Administrator',

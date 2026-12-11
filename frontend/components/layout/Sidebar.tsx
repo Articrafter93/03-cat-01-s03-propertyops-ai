@@ -30,7 +30,24 @@ const TECHNICIAN_NAV: NavItem[] = [
   { href: "/incidents", labelKey: "myIncidents", icon: AlertTriangle },
 ];
 
+interface SidebarContentProps {
+  userEmail?: string;
+  role?: UserRole;
+  /** Called when a nav link is followed, so the mobile sheet can close itself. */
+  onNavigate?: () => void;
+}
+
+// Desktop (md and up): the fixed sidebar. Below md it is hidden and MobileNav opens the same
+// SidebarContent in a sheet, so both menus come from one source and cannot drift apart.
 export function Sidebar({ userEmail, role }: { userEmail?: string; role?: UserRole }) {
+  return (
+    <aside className="hidden md:flex flex-col w-60 shrink-0 h-full" style={{ background: "var(--sidebar)", borderRight: "1px solid var(--sidebar-border)" }}>
+      <SidebarContent userEmail={userEmail} role={role} />
+    </aside>
+  );
+}
+
+export function SidebarContent({ userEmail, role, onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
   const dict = useDict();
   const navItems = role === 'technician' ? TECHNICIAN_NAV : ADMIN_NAV;
@@ -38,7 +55,7 @@ export function Sidebar({ userEmail, role }: { userEmail?: string; role?: UserRo
   const roleLabel = role === 'technician' ? dict.roles.technician : dict.roles.admin;
 
   return (
-    <aside className="flex flex-col w-60 shrink-0 h-full" style={{ background: "var(--sidebar)", borderRight: "1px solid var(--sidebar-border)" }}>
+    <div className="flex flex-col h-full min-h-0">
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-5 py-5 border-b" style={{ borderColor: "var(--sidebar-border)" }}>
         <div className="flex items-center justify-center w-8 h-8 rounded-md" style={{ background: "var(--sidebar-primary)" }}>
@@ -69,6 +86,7 @@ export function Sidebar({ userEmail, role }: { userEmail?: string; role?: UserRo
             <Link
               key={href}
               href={href}
+              onClick={onNavigate}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors group",
                 isActive ? "text-white" : "hover:text-white"
@@ -115,6 +133,6 @@ export function Sidebar({ userEmail, role }: { userEmail?: string; role?: UserRo
           </button>
         </form>
       </div>
-    </aside>
+    </div>
   );
 }

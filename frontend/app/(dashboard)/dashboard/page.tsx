@@ -52,7 +52,7 @@ export default async function DashboardPage() {
       <TopBar title={d.title} subtitle={d.subtitle} />
       <main className="flex-1 overflow-y-auto p-6 bg-background">
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
           <KpiCard
             label={d.kpiOccupancy}
             value={`${latest.occupancy_rate}%`}

@@ -96,7 +96,7 @@ PropertyOps AI/
 │   │   └── page.tsx             # Redirect → /dashboard
 │   ├── components/
 │   │   ├── charts/              # OccupancyTrendChart, RevenueByPropertyChart
-│   │   ├── layout/              # Sidebar, TopBar, DashboardShell
+│   │   ├── layout/              # Sidebar, MobileNav (sheet menu below md), TopBar
 │   │   └── ui/                  # KpiCard, StatusBadge, SlaIndicator, BeforeAfterSlider
 │   ├── data/
 │   │   └── seed.json            # Demo data (fixed date: 2026-04-25)

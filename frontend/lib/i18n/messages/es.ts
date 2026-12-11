@@ -37,6 +37,9 @@ export const es: typeof en = {
     automations: 'Automatizaciones',
     myIncidents: 'Mis Incidencias',
     signOut: 'Cerrar sesión',
+    openMenu: 'Abrir menú',
+    closeMenu: 'Cerrar menú',
+    menuTitle: 'Navegación',
   },
   roles: {
     admin: 'Administrador',

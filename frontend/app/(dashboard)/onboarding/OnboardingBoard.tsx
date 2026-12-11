@@ -58,7 +58,7 @@ export function OnboardingBoard({ leads, locale }: { leads: Lead[]; locale: Loca
       </div>
 
       {/* Kanban */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 h-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 h-full">
         {KANBAN_COLUMNS.map((col) => {
           const colLeads = buckets[col.key];
           return (
