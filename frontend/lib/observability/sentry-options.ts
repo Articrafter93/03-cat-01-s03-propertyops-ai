@@ -1,0 +1,80 @@
+import type { Breadcrumb, ErrorEvent } from "@sentry/nextjs";
+
+// Error tracking goes to Better Stack Errors through the Sentry SDK (Better Stack ingests the Sentry
+// protocol). One set of options is shared by the browser, Node and Edge runtimes so the three can
+// never drift apart on what leaves the app.
+//
+// The demo only shows fictitious tenants, but the same code is meant to run against real tenant files
+// one day, so no personal data travels with an error report: the request body, cookies, query string,
+// auth headers, user, extra data and any context the SDK did not fill itself are removed before the
+// event is sent. Console breadcrumbs go too, because a log line can quote a record, and the error
+// message keeps no email address or phone-like number.
+
+const SENSITIVE_HEADERS = new Set(["authorization", "cookie", "set-cookie", "x-forwarded-for", "x-real-ip"]);
+
+// Contexts the SDK fills with facts about the environment (OS, browser, runtime, trace ids). Any other
+// context would have been attached by code, possibly with record values in it, so it is dropped.
+const SAFE_CONTEXTS = new Set(["os", "browser", "runtime", "device", "trace", "app", "cloud_resource", "culture"]);
+
+const EMAIL_ADDRESS = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+// Seven or more digits, with the separators people type in phone numbers. Dates in a message are
+// masked too: an error report loses little by that, and a phone number is never let through.
+const LONG_NUMBER = /\+?\d(?:[\s().-]{0,2}\d){6,}/g;
+
+export function maskPersonalData(text: string): string {
+  return text.replace(EMAIL_ADDRESS, "[email]").replace(LONG_NUMBER, "[number]");
+}
+
+export function scrubEvent(event: ErrorEvent): ErrorEvent {
+  if (event.request) {
+    delete event.request.data;
+    delete event.request.cookies;
+    delete event.request.query_string;
+    // The URL keeps its path, never its query string: that can carry the same values.
+    if (event.request.url) event.request.url = event.request.url.split("?")[0];
+    if (event.request.headers) {
+      const headers: Record<string, string> = {};
+      for (const [name, value] of Object.entries(event.request.headers)) {
+        if (!SENSITIVE_HEADERS.has(name.toLowerCase())) headers[name] = value;
+      }
+      event.request.headers = headers;
+    }
+  }
+  delete event.user;
+  // Free-form extra data is where a caller would attach record values; it never leaves the app.
+  delete event.extra;
+  if (event.contexts) {
+    event.contexts = Object.fromEntries(
+      Object.entries(event.contexts).filter(([name]) => SAFE_CONTEXTS.has(name)),
+    );
+  }
+  for (const exception of event.exception?.values ?? []) {
+    if (exception.value) exception.value = maskPersonalData(exception.value);
+  }
+  if (typeof event.message === "string") event.message = maskPersonalData(event.message);
+  if (event.breadcrumbs) {
+    event.breadcrumbs = event.breadcrumbs.filter((crumb) => crumb.category !== "console");
+  }
+  return event;
+}
+
+export function dropConsoleBreadcrumb(crumb: Breadcrumb): Breadcrumb | null {
+  return crumb.category === "console" ? null : crumb;
+}
+
+// The DSN is public by design (it ships in the browser bundle). Without it the SDK stays off, which is
+// the case in preview deployments, in tests and on a laptop that has no DSN set. With it, any build
+// reports errors: production, or a local build run once to check that error reports arrive.
+export function sentryOptions(dsn: string | undefined, environment: string | undefined) {
+  return {
+    dsn,
+    enabled: Boolean(dsn),
+    environment: environment || "development",
+    sendDefaultPii: false,
+    // Errors only. No performance traces and no session replay: they would spend the free quota and
+    // are not needed to know that something broke.
+    tracesSampleRate: 0,
+    beforeSend: scrubEvent,
+    beforeBreadcrumb: dropConsoleBreadcrumb,
+  };
+}
