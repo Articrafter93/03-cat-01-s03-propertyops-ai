@@ -7,8 +7,10 @@ export function fmtCurrency(amount: number, locale: Locale): string {
   return new Intl.NumberFormat(INTL_LOCALE[locale], { style: 'currency', currency: 'EUR' }).format(amount)
 }
 
+// Seed dates are calendar dates ("2026-04-30" parses as UTC midnight), so they are formatted in
+// UTC; in the runtime's own zone a server west of Greenwich would print the day before.
 export function fmtDate(dateStr: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(dateStr))
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(dateStr))
 }
 
 /**
