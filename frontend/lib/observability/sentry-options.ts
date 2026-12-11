@@ -6,11 +6,13 @@ import type { Breadcrumb, ErrorEvent } from "@sentry/nextjs";
 //
 // The demo only shows fictitious tenants, but the same code is meant to run against real tenant files
 // one day, so no personal data travels with an error report: the request body, cookies, query string,
-// auth headers, user, extra data and any context the SDK did not fill itself are removed before the
-// event is sent. Console breadcrumbs go too, because a log line can quote a record, and the error
+// auth headers, user, extra data, the local variables of each stack frame and any context the SDK did
+// not fill itself are removed before the event is sent. Console breadcrumbs go too, because a log line can quote a record, and the error
 // message keeps no email address or phone-like number.
 
-const SENSITIVE_HEADERS = new Set(["authorization", "cookie", "set-cookie", "x-forwarded-for", "x-real-ip"]);
+// Headers are kept by allowlist, not denylist: hosting platforms add their own client IP and
+// geolocation headers (x-vercel-forwarded-for, x-vercel-ip-city, forwarded...) that no denylist keeps up with.
+const ALLOWED_HEADERS = new Set(["user-agent"]);
 
 // Contexts the SDK fills with facts about the environment (OS, browser, runtime, trace ids). Any other
 // context would have been attached by code, possibly with record values in it, so it is dropped.
@@ -35,7 +37,7 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
     if (event.request.headers) {
       const headers: Record<string, string> = {};
       for (const [name, value] of Object.entries(event.request.headers)) {
-        if (!SENSITIVE_HEADERS.has(name.toLowerCase())) headers[name] = value;
+        if (ALLOWED_HEADERS.has(name.toLowerCase())) headers[name] = value;
       }
       event.request.headers = headers;
     }
@@ -50,6 +52,9 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
   }
   for (const exception of event.exception?.values ?? []) {
     if (exception.value) exception.value = maskPersonalData(exception.value);
+    // Local variable values of each stack frame (server side): a frame inside a tenant lookup would
+    // carry the record itself. dataCollection already turns them off; this catches anything left.
+    for (const frame of exception.stacktrace?.frames ?? []) delete frame.vars;
   }
   if (typeof event.message === "string") event.message = maskPersonalData(event.message);
   if (event.breadcrumbs) {
@@ -70,7 +75,22 @@ export function sentryOptions(dsn: string | undefined, environment: string | und
     dsn,
     enabled: Boolean(dsn),
     environment: environment || "development",
-    sendDefaultPii: false,
+    // What the SDK collects in the first place (SDK v11 replaced sendDefaultPii with this). userInfo off
+    // also tells the ingest not to infer the visitor's IP (infer_ip: "never"). beforeSend is the second
+    // line of defence for anything that still gets attached.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      urlQueryParams: false,
+      httpBodies: [],
+      httpHeaders: { request: { allow: ["user-agent"] }, response: false },
+      // On the server the SDK records the local variables of every stack frame by default.
+      stackFrameVariables: false,
+      // The demo has no database client or AI integration today; these stay off so adding one later
+      // does not start sending query data or prompts with error reports.
+      databaseQueryData: false,
+      genAI: { inputs: false, outputs: false },
+    },
     // Errors only. No performance traces and no session replay: they would spend the free quota and
     // are not needed to know that something broke.
     tracesSampleRate: 0,

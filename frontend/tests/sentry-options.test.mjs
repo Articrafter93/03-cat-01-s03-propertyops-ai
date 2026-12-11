@@ -12,12 +12,23 @@ function eventWithTenantData() {
       data: { name: 'Carmen Ruiz', phone: '+44 7700 900101' },
       cookies: { session: 'signed-value' },
       query_string: 'email=carmen.ruiz@example.com',
-      headers: { cookie: 'session=signed-value', authorization: 'Bearer x', 'x-forwarded-for': '203.0.113.7', 'user-agent': 'test' },
+      headers: { cookie: 'session=signed-value', authorization: 'Bearer x', 'x-forwarded-for': '203.0.113.7', 'x-vercel-forwarded-for': '203.0.113.7', 'x-vercel-ip-city': 'Madrid', forwarded: 'for=203.0.113.7', 'user-agent': 'test' },
     },
     user: { email: 'carmen.ruiz@example.com', ip_address: '203.0.113.7' },
     extra: { tenant: { name: 'Carmen Ruiz' } },
     contexts: { os: { name: 'Windows' }, tenant: { name: 'Carmen Ruiz' } },
-    exception: { values: [{ type: 'Error', value: 'Lookup failed for carmen.ruiz@example.com' }] },
+    exception: {
+      values: [{
+        type: 'Error',
+        value: 'Lookup failed for carmen.ruiz@example.com',
+        stacktrace: {
+          frames: [
+            { function: 'loadTenant', in_app: true, vars: { tenant: { name: 'Carmen Ruiz', phone: '+44 7700 900101' } } },
+            { function: 'render', in_app: true },
+          ],
+        },
+      }],
+    },
     breadcrumbs: [{ category: 'console', message: 'carmen.ruiz@example.com' }, { category: 'navigation', message: '/tenants' }],
   }
 }
@@ -42,18 +53,36 @@ test('scrubEvent masks emails and phone-like numbers and drops console breadcrum
   assert.equal(maskPersonalData('INC-005 on 2026-04-24'), 'INC-005 on [number]')
 })
 
+test('scrubEvent removes the local variables of every stack frame and keeps the frames', () => {
+  const event = scrubEvent(eventWithTenantData())
+  const frames = event.exception.values[0].stacktrace.frames
+  assert.deepEqual(frames.map((f) => f.function), ['loadTenant', 'render'])
+  assert.ok(frames.every((f) => !('vars' in f)))
+})
+
 test('dropConsoleBreadcrumb keeps everything but console lines', () => {
   assert.equal(dropConsoleBreadcrumb({ category: 'console', message: 'x' }), null)
   assert.deepEqual(dropConsoleBreadcrumb({ category: 'ui.click', message: 'x' }), { category: 'ui.click', message: 'x' })
 })
 
-test('sentryOptions stays off without a DSN and never sends default PII or traces', () => {
+test('sentryOptions stays off without a DSN, collects no user data and sends no traces', () => {
   const off = sentryOptions(undefined, undefined)
   assert.equal(off.enabled, false)
   assert.equal(off.environment, 'development')
   const on = sentryOptions('https://public@s1.example.betterstackdata.com/1', 'production')
   assert.equal(on.enabled, true)
   assert.equal(on.environment, 'production')
-  assert.equal(on.sendDefaultPii, false)
   assert.equal(on.tracesSampleRate, 0)
+  // SDK v11 option (sendDefaultPii no longer exists): no user info, so the ingest never infers the IP.
+  assert.deepEqual(on.dataCollection, {
+    userInfo: false,
+    cookies: false,
+    urlQueryParams: false,
+    httpBodies: [],
+    httpHeaders: { request: { allow: ['user-agent'] }, response: false },
+    // Server-side local variables, database query data and AI prompts/outputs stay off as well.
+    stackFrameVariables: false,
+    databaseQueryData: false,
+    genAI: { inputs: false, outputs: false },
+  })
 })

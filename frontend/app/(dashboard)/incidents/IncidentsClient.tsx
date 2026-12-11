@@ -142,6 +142,7 @@ export function IncidentsClient({ rows }: { rows: IncidentRow[] }) {
                         <button
                           type="button"
                           aria-expanded={isExpanded}
+                          aria-controls={`incident-details-${row.incident.id}`}
                           aria-label={t.toggleDetails.replace("{id}", row.incident.id)}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -154,7 +155,7 @@ export function IncidentsClient({ rows }: { rows: IncidentRow[] }) {
                       </TableCell>
                     </TableRow>
                     {isExpanded && (
-                      <TableRow className="bg-muted/10 hover:bg-muted/10">
+                      <TableRow id={`incident-details-${row.incident.id}`} className="bg-muted/10 hover:bg-muted/10">
                         <TableCell colSpan={9} className="whitespace-normal py-3">
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                             <div className="sm:col-span-3">
