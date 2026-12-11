@@ -73,7 +73,7 @@ Next.js 16 App Router, data from the typed static seed, "control-room" design (t
 - **Rooms** — grid by property + per-room inventory
 - **Incidents** — SLA traffic-light (computed against the seed's fixed date), filters, row expansion
 - **Checkout** — 4-step wizard (notice → inspection → charges → close)
-- **Inspections** — before/after slider, AI-score donut, charges table
+- **Inspections** — before/after slider, AI-score donut (score precomputed in the seed; no vision model runs in the demo), charges table
 - **Automations** — scenario monitor (simulated data) + error log
 
 ---

@@ -53,18 +53,20 @@ export function OnboardingBoard({ leads, locale }: { leads: Lead[]; locale: Loca
   const approvedCount = buckets.approved.length + buckets.contract.length;
   const underReviewCount = buckets.new.length + buckets.review.length;
   const rejectedCount = buckets.rejected.length;
+  // Spanish needs the singular for 1 ("1 rechazado"); English keys may hold the same text twice.
+  const count = (n: number, one: string, many: string) => (n === 1 ? one : many).replace("{n}", String(n));
 
   return (
     <>
       {/* Stats row (reflects manual decisions live) */}
       <div className="flex items-center gap-4 mb-6 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">{t.statsTotal.replace("{n}", String(allLeads))}</span>
+        <span className="font-medium text-foreground">{count(allLeads, t.statsTotalSingular, t.statsTotal)}</span>
         <span>·</span>
-        <span className="text-green-700">{t.statsApproved.replace("{n}", String(approvedCount))}</span>
+        <span className="text-green-700">{count(approvedCount, t.statsApprovedSingular, t.statsApproved)}</span>
         <span>·</span>
         <span className="text-amber-700">{t.statsUnderReview.replace("{n}", String(underReviewCount))}</span>
         <span>·</span>
-        <span className="text-red-700">{t.statsRejected.replace("{n}", String(rejectedCount))}</span>
+        <span className="text-red-700">{count(rejectedCount, t.statsRejectedSingular, t.statsRejected)}</span>
       </div>
 
       {/* Kanban */}

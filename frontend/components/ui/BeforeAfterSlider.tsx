@@ -9,21 +9,29 @@ function PanelBackground({ isBefore }: { isBefore: boolean }) {
   const t = dict.inspections;
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center"
+      className="absolute inset-0"
       style={{
         background: isBefore
           ? "linear-gradient(135deg, #e8f5f5 0%, #d1f0ee 100%)"
           : "linear-gradient(135deg, #fef9ec 0%, #fef3c7 100%)",
       }}
     >
-      <div className="text-center">
+      {/* Each label sits in the middle of its own half (25% / 75%), so at the default 50% split
+          both read in full instead of stacking on the divider. */}
+      <div
+        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-center"
+        style={{ left: isBefore ? "25%" : "75%" }}
+      >
         <div className="w-16 h-12 mx-auto mb-2 rounded-sm border-2 border-dashed" style={{ borderColor: isBefore ? "#2aada0" : "#f59e0b" }} />
         <p className="text-xs font-semibold" style={{ color: isBefore ? "#1a7070" : "#92400e" }}>
           {isBefore ? t.initialState : t.checkoutState}
         </p>
         <p className="text-[10px] text-muted-foreground mt-0.5">{t.referenceImage}</p>
       </div>
-      <div className="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold text-white" style={{ background: isBefore ? "#1a7070" : "#f59e0b" }}>
+      <div
+        className={`absolute top-2 ${isBefore ? "left-2" : "right-2"} px-2 py-0.5 rounded text-[10px] font-bold text-white`}
+        style={{ background: isBefore ? "#1a7070" : "#f59e0b" }}
+      >
         {isBefore ? t.beforeTag : t.afterTag}
       </div>
     </div>

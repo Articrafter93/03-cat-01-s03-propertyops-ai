@@ -62,14 +62,18 @@ export default async function InspeccionesPage() {
                 const tenant = insp.tenant_id ? tenantMap[insp.tenant_id] : null;
                 return (
                   <TableRow key={insp.id} className="hover:bg-muted/20">
-                    <TableCell className="text-xs font-mono text-muted-foreground">{insp.id}</TableCell>
+                    <TableCell className="text-xs font-mono">
+                      <Link href={`/inspections/${insp.id}`} className="text-foreground rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        {insp.id}
+                      </Link>
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5">
                         <Camera className="w-3.5 h-3.5 text-muted-foreground" />
                         <span className="text-sm font-medium">{t.roomPrefix} {room?.number}</span>
                       </div>
                     </TableCell>
-                    <TableCell><StatusBadge status={insp.type === "Check-in" ? "Active" : "Checkout"} /></TableCell>
+                    <TableCell><StatusBadge status={insp.type} /></TableCell>
                     <TableCell className="text-sm text-muted-foreground">{fmtDate(insp.date, locale)}</TableCell>
                     <TableCell className="text-sm text-foreground">{tenant?.full_name ?? "—"}</TableCell>
                     <TableCell><AiScoreBadge score={insp.ai_score} /></TableCell>
@@ -81,8 +85,13 @@ export default async function InspeccionesPage() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <Link href={`/inspections/${insp.id}`} className="p-1.5 rounded-md hover:bg-muted inline-flex">
-                        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+                      <Link
+                        href={`/inspections/${insp.id}`}
+                        aria-label={t.openInspection.replace("{id}", insp.id)}
+                        title={t.openInspection.replace("{id}", insp.id)}
+                        className="p-1.5 rounded-md hover:bg-muted inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                       </Link>
                     </TableCell>
                   </TableRow>
