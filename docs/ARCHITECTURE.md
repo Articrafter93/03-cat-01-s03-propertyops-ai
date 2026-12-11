@@ -177,7 +177,7 @@ Properties ──< Rooms ──< Beds
 
 | Route | Description |
 |------|-------------|
-| `/dashboard` | Executive KPIs, 30-day trend, activity feed |
+| `/dashboard` | Executive KPIs, 14-day occupancy trend, activity feed |
 | `/onboarding` | Lead kanban (4 columns) with score badge |
 | `/tenants` | Table of active tenants with search |
 | `/tenants/[id]` | Tenant file: Summary / Payments / Incidents / Docs |

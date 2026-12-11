@@ -32,8 +32,8 @@ Executive dashboard for managing rooms-for-rent operations — covering the full
   (`lib/data.ts`), so swapping the seed for a real DB later is a single-layer change, not a rewrite.
 - **Local mock auth over a real IdP** — role-based access (admin vs. maintenance technician) is
   enforced at a **real boundary** (Next.js middleware, `proxy.ts`), not just hidden in the UI. The
-  mock is gated by `NEXT_PUBLIC_DEMO_AUTH` so it can never ship enabled to a real production build:
-  the proxy and the server helpers share one rule (`lib/roles.ts`), so without the flag no cookie
+  mock is gated by `NEXT_PUBLIC_DEMO_AUTH`, so it stays off unless a build opts in explicitly (this
+  public showcase does, with two published demo accounts): the proxy and the server helpers share one rule (`lib/roles.ts`), so without the flag no cookie
   opens a page, and an email that is not a demo account gets no role instead of a default.
 - **Signed session cookie with a per-build key** — the cookie carries the email plus an
   HMAC-SHA256 signature (`lib/session-token.ts`), so it cannot be forged by editing it. The key is
@@ -67,7 +67,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the proposed end-to-end des
 
 Next.js 16 App Router, data from the typed static seed, "control-room" design (teal/petrol):
 
-- **Executive dashboard** — KPIs, 30-day trend, activity feed
+- **Executive dashboard** — KPIs, 14-day occupancy trend, activity feed
 - **Onboarding Kanban** — lead pipeline with score and actions
 - **Tenants** — table with individual file (payments, incidents, documents)
 - **Rooms** — grid by property + per-room inventory

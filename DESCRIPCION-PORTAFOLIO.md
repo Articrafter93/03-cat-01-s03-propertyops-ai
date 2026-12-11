@@ -1,20 +1,20 @@
 # PORTFOLIO DESCRIPTION
 
 **Project:** PropertyOps AI
-**Status:** Final approval seal in force
+**Status:** Under review (the approval seals are being re-issued for the current version)
 **Category:** CAT-04 — Business Web Applications
 **Public URL:** https://propertyops-ai-zeta.vercel.app
 **Repository:** https://github.com/Articrafter93/03-cat-01-s03-propertyops-ai
 
 ## Executive summary
-An executive "control-room" dashboard for managing rooms-for-rent operations end to end — from applicant intake to deposit return. It replaces a manual, scattered workflow (WhatsApp, spreadsheets, Drive folders) with a single operational panel showing real-time occupancy, collections, incidents and inspections.
+An executive "control-room" dashboard for managing rooms-for-rent operations end to end — from applicant intake to deposit return. It replaces a manual, scattered workflow (WhatsApp, spreadsheets, Drive folders) with a single operational panel showing occupancy, collections, incidents and inspections.
 
 ## Purpose and goals
 Give a property administrator one place to run the full rental cycle, with role-appropriate access for a maintenance technician, and give a technical evaluator a credible, genuinely interactive operations product rather than a static mockup.
 
 ## What it can do
 - Multi-role access enforced at a real boundary: an administrator sees everything; a maintenance technician is redirected (not just hidden) to only their assigned incidents.
-- Executive dashboard (KPIs, 30-day trend, activity feed), onboarding Kanban with lead scoring and optimistic approve/reject.
+- Executive dashboard (KPIs, 14-day occupancy trend, activity feed), onboarding Kanban with lead scoring and optimistic approve/reject.
 - Tenant files with tabs, rooms + inventory, incidents with SLA traffic-light + priority filter + expandable rows.
 - A 4-step checkout wizard that advances with data, and an inspection view with a drag before/after slider and an AI-score donut.
 - Bilingual EN/ES with English as the default and a live toggle.
