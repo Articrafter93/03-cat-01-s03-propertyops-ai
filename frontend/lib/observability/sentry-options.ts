@@ -5,10 +5,11 @@ import type { Breadcrumb, ErrorEvent } from "@sentry/nextjs";
 // never drift apart on what leaves the app.
 //
 // The demo only shows fictitious tenants, but the same code is meant to run against real tenant files
-// one day, so no personal data travels with an error report: the request body, cookies, query string,
-// auth headers, user, extra data, the local variables of each stack frame and any context the SDK did
-// not fill itself are removed before the event is sent. Console breadcrumbs go too, because a log line can quote a record, and the error
-// message keeps no email address or phone-like number.
+// one day, so an error report carries no names, contact details or record contents: the request body,
+// cookies, query string, auth headers, user, extra data, the local variables of each stack frame and
+// any context the SDK did not fill itself are removed before the event is sent. Console breadcrumbs go
+// too, click breadcrumbs lose the labels of what was clicked, and messages keep no email address or
+// phone-like number. Page paths are kept and can hold a record id (/tenants/TENANT-001).
 
 // Headers are kept by allowlist, not denylist: hosting platforms add their own client IP and
 // geolocation headers (x-vercel-forwarded-for, x-vercel-ip-city, forwarded...) that no denylist keeps up with.
@@ -59,13 +60,27 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
   }
   if (typeof event.message === "string") event.message = maskPersonalData(event.message);
   if (event.breadcrumbs) {
-    event.breadcrumbs = event.breadcrumbs.filter((crumb) => crumb.category !== "console");
+    event.breadcrumbs = event.breadcrumbs.map(scrubBreadcrumb).filter((crumb) => crumb !== null);
   }
   return event;
 }
 
-export function dropConsoleBreadcrumb(crumb: Breadcrumb): Breadcrumb | null {
-  return crumb.category === "console" ? null : crumb;
+// Breadcrumbs are the steps the browser took before the error. Console lines are dropped, because a log
+// line can quote a record. Click and input breadcrumbs keep only that the step happened: the SDK writes
+// the element and its ancestors into the message with their aria-label, title, name and alt, and a
+// link labelled "Open file for <tenant name>" would carry the name. Navigation and request
+// breadcrumbs keep their path and status (the SDK already drops the query string) and any other
+// message is masked like the error message.
+export function scrubBreadcrumb(crumb: Breadcrumb): Breadcrumb | null {
+  if (crumb.category === "console") return null;
+  if (crumb.category?.startsWith("ui.")) {
+    const step = { ...crumb };
+    delete step.message;
+    delete step.data;
+    return step;
+  }
+  if (typeof crumb.message === "string") return { ...crumb, message: maskPersonalData(crumb.message) };
+  return crumb;
 }
 
 // The DSN is public by design (it ships in the browser bundle). Without it the SDK stays off, which is
@@ -99,6 +114,6 @@ export function sentryOptions(dsn: string | undefined, environment: string | und
     // are not needed to know that something broke.
     tracesSampleRate: 0,
     beforeSend: scrubEvent,
-    beforeBreadcrumb: dropConsoleBreadcrumb,
+    beforeBreadcrumb: scrubBreadcrumb,
   };
 }

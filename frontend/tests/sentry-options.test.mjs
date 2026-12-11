@@ -2,7 +2,7 @@
 // with Node's built-in test runner (`npm test`), which strips the TypeScript types itself.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dropConsoleBreadcrumb, maskPersonalData, scrubEvent, sentryOptions } from '../lib/observability/sentry-options.ts'
+import { maskPersonalData, scrubBreadcrumb, scrubEvent, sentryOptions } from '../lib/observability/sentry-options.ts'
 
 function eventWithTenantData() {
   return {
@@ -29,7 +29,11 @@ function eventWithTenantData() {
         },
       }],
     },
-    breadcrumbs: [{ category: 'console', message: 'carmen.ruiz@example.com' }, { category: 'navigation', message: '/tenants' }],
+    breadcrumbs: [
+      { category: 'console', message: 'carmen.ruiz@example.com' },
+      { category: 'navigation', message: '/tenants' },
+      { category: 'ui.click', message: 'a[aria-label="Open file for Carmen Ruiz"]' },
+    ],
   }
 }
 
@@ -49,7 +53,8 @@ test('scrubEvent masks emails and phone-like numbers and drops console breadcrum
   const event = scrubEvent(eventWithTenantData())
   assert.equal(event.message, 'Could not load tenant file for [email], [number]')
   assert.equal(event.exception.values[0].value, 'Lookup failed for [email]')
-  assert.deepEqual(event.breadcrumbs.map((b) => b.category), ['navigation'])
+  assert.deepEqual(event.breadcrumbs.map((b) => b.category), ['navigation', 'ui.click'])
+  assert.ok(!JSON.stringify(event.breadcrumbs).includes('Carmen'))
   assert.equal(maskPersonalData('INC-005 on 2026-04-24'), 'INC-005 on [number]')
 })
 
@@ -60,9 +65,21 @@ test('scrubEvent removes the local variables of every stack frame and keeps the 
   assert.ok(frames.every((f) => !('vars' in f)))
 })
 
-test('dropConsoleBreadcrumb keeps everything but console lines', () => {
-  assert.equal(dropConsoleBreadcrumb({ category: 'console', message: 'x' }), null)
-  assert.deepEqual(dropConsoleBreadcrumb({ category: 'ui.click', message: 'x' }), { category: 'ui.click', message: 'x' })
+test('scrubBreadcrumb drops console lines, strips click labels and masks other messages', () => {
+  assert.equal(scrubBreadcrumb({ category: 'console', message: 'x' }), null)
+  // What the SDK writes for a click on the tenant list link: the element with its aria-label and title.
+  const click = {
+    category: 'ui.click',
+    timestamp: 1,
+    message: 'td > a.p-1[aria-label="Open file for Carmen Ruiz"][title="Open file for Carmen Ruiz"]',
+  }
+  assert.deepEqual(scrubBreadcrumb(click), { category: 'ui.click', timestamp: 1 })
+  assert.deepEqual(scrubBreadcrumb({ category: 'ui.input', message: 'input[name="email"]' }), { category: 'ui.input' })
+  assert.deepEqual(
+    scrubBreadcrumb({ category: 'navigation', data: { from: '/tenants', to: '/tenants/TENANT-001' } }),
+    { category: 'navigation', data: { from: '/tenants', to: '/tenants/TENANT-001' } },
+  )
+  assert.deepEqual(scrubBreadcrumb({ category: 'custom', message: 'saved carmen.ruiz@example.com' }), { category: 'custom', message: 'saved [email]' })
 })
 
 test('sentryOptions stays off without a DSN, collects no user data and sends no traces', () => {

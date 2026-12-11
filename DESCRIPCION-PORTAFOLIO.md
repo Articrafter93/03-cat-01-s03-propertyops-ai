@@ -32,7 +32,7 @@ Next.js 16 (App Router, React Server Components) reads a fully typed static seed
 No database and no metered services. The only third-party key is the public error-tracking DSN, which ships in the browser by design; the demo runs indefinitely at zero cost.
 
 ## Integrations and external services
-Monitoring only: Better Stack checks uptime every 3 minutes and receives error reports, with personal data stripped before they leave the app. No business integration is live. The multi-service automation layer (Make / Google Apps Script / WhatsApp / OpenAI / Drive) is documented as **target architecture**, not implemented as live integrations; the automations view represents it with seeded data and discloses this honestly in the UI. Data is fictitious (sandbox).
+Monitoring only: Better Stack checks uptime every 3 minutes and receives error reports, with names, contact details and record contents stripped before they leave the app. No business integration is live. The multi-service automation layer (Make / Google Apps Script / WhatsApp / OpenAI / Drive) is documented as **target architecture**, not implemented as live integrations; the automations view represents it with seeded data and discloses this honestly in the UI. Data is fictitious (sandbox).
 
 ## Evidence of final approval
 - Smoke test of the role boundary and the login/logout flow: `tests/smoke.spec.ts` (re-runnable against any deployment through `BASE_URL`)
