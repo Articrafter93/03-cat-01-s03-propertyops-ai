@@ -2,6 +2,9 @@
 
 Executive dashboard for managing rooms-for-rent operations — covering the full lifecycle from applicant intake to deposit return — through a "control-room" interface over operational data.
 
+**Live demo:** [propertyops-ai-zeta.vercel.app](https://propertyops-ai-zeta.vercel.app) — pick a demo account
+(administrator or maintenance technician) in the sign-in form; the password is pre-filled.
+
 > **Scope of this build (honest).** What is **built and running** is the **Next.js 16
 > dashboard** on **static demonstration data** (`seed.json`) with **local mock authentication**
 > via cookie. The multi-service automation layer (Make / Google Apps Script / WhatsApp / OpenAI /
@@ -27,7 +30,7 @@ Executive dashboard for managing rooms-for-rent operations — covering the full
 - **Next.js 16 App Router + React Server Components** — data is read on the server and streamed as
   HTML, so the dashboard renders without shipping the dataset or a client data-fetching layer to the
   browser. Route groups (`(dashboard)`) share one authenticated shell without repeating layout code.
-- **Static typed seed instead of a live database** — this build is a portfolio demonstration, so a
+- **Static typed seed instead of a live database** — this build is a public demonstration, so a
   real Postgres/Supabase instance would add operational cost (and free-tier pausing) with no benefit
   for an evaluator. The data is fully typed (`lib/types.ts`) and accessed through an async data layer
   (`lib/data.ts`), so swapping the seed for a real DB later is a single-layer change, not a rewrite.
@@ -111,7 +114,7 @@ PropertyOps AI/
 │   │   └── ui/                  # KpiCard, StatusBadge, SlaIndicator, BeforeAfterSlider
 │   ├── data/
 │   │   └── seed.json            # Demo data (fixed date: 2026-04-25)
-│   ├── tests/                   # Unit tests for the session rules (node --test)
+│   ├── tests/                   # Unit tests (node --test): roles, session token, error-report scrubbing
 │   └── lib/
 │       ├── seed.ts              # Data source: typed seed.json + helpers
 │       ├── data.ts              # Data-access layer (async API over the seed)
@@ -146,16 +149,11 @@ maps of `frontend/lib/i18n/messages/`.
 
 ```bash
 cd frontend
-npm install && npm run dev
-# → http://localhost:3000/dashboard
+npm install && NEXT_PUBLIC_DEMO_AUTH=enabled npm run dev
+# → http://localhost:3000 (bash / zsh; in PowerShell: npm install; $env:NEXT_PUBLIC_DEMO_AUTH="enabled"; npm run dev)
 ```
 
-Requires a single variable in `frontend/.env.local` (create the file with this line) to enable the
-local mock demo login:
-
-```bash
-NEXT_PUBLIC_DEMO_AUTH=enabled
-```
+`NEXT_PUBLIC_DEMO_AUTH=enabled` turns on the local demo login; it can also live in `frontend/.env.local`.
 
 Demo accounts (password pre-filled `Demo1234!`): `admin@propertyops.demo` (admin → `/dashboard`),
 `technician@propertyops.demo` (technician → `/incidents`).

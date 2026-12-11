@@ -2,7 +2,7 @@
 
 **Project:** PropertyOps AI
 **Status:** Under review (the approval seals are being re-issued for the current version)
-**Category:** CAT-04 — Business Web Applications
+**Category:** Business web application
 **Public URL:** https://propertyops-ai-zeta.vercel.app
 **Repository:** https://github.com/Articrafter93/03-cat-01-s03-propertyops-ai
 
