@@ -74,7 +74,7 @@ export default async function InspectionDetailPage({ params }: { params: Promise
           <div className="lg:col-span-2 space-y-4">
             <Card className="p-5 shadow-none border border-border">
               <h3 className="text-sm font-semibold text-foreground mb-3">{t.comparatorTitle}</h3>
-              <BeforeAfterSlider />
+              <BeforeAfterSlider inspectionType={insp.type} />
             </Card>
 
             {insp.findings.length > 0 ? (

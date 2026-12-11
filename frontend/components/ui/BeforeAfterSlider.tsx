@@ -4,7 +4,9 @@ import { useCallback, useRef, useState } from "react";
 import { GripVertical } from "lucide-react";
 import { useDict } from "@/lib/i18n/client";
 
-function PanelBackground({ isBefore }: { isBefore: boolean }) {
+// A check-out inspection compares the move-in state with the move-out state; a check-in inspection
+// compares the state before the tenant (the previous turnover) with the state at move-in.
+function PanelBackground({ isBefore, checkIn }: { isBefore: boolean; checkIn: boolean }) {
   const dict = useDict();
   const t = dict.inspections;
   return (
@@ -24,7 +26,7 @@ function PanelBackground({ isBefore }: { isBefore: boolean }) {
       >
         <div className="w-16 h-12 mx-auto mb-2 rounded-sm border-2 border-dashed" style={{ borderColor: isBefore ? "#2aada0" : "#f59e0b" }} />
         <p className="text-xs font-semibold" style={{ color: isBefore ? "#1a7070" : "#92400e" }}>
-          {isBefore ? t.initialState : t.checkoutState}
+          {checkIn ? (isBefore ? t.previousState : t.checkinState) : isBefore ? t.initialState : t.checkoutState}
         </p>
         <p className="text-[10px] text-muted-foreground mt-0.5">{t.referenceImage}</p>
       </div>
@@ -32,13 +34,14 @@ function PanelBackground({ isBefore }: { isBefore: boolean }) {
         className={`absolute top-2 ${isBefore ? "left-2" : "right-2"} px-2 py-0.5 rounded text-[10px] font-bold text-white`}
         style={{ background: isBefore ? "#1a7070" : "#f59e0b" }}
       >
-        {isBefore ? t.beforeTag : t.afterTag}
+        {checkIn ? (isBefore ? t.beforeTagCheckIn : t.afterTagCheckIn) : isBefore ? t.beforeTag : t.afterTag}
       </div>
     </div>
   );
 }
 
-export function BeforeAfterSlider() {
+export function BeforeAfterSlider({ inspectionType = "Check-out" }: { inspectionType?: string }) {
+  const checkIn = inspectionType === "Check-in";
   const dict = useDict();
   const t = dict.inspections;
   const containerRef = useRef<HTMLDivElement>(null);
@@ -80,11 +83,11 @@ export function BeforeAfterSlider() {
       onPointerLeave={onPointerUp}
     >
       {/* After (bottom layer, full) */}
-      <PanelBackground isBefore={false} />
+      <PanelBackground isBefore={false} checkIn={checkIn} />
 
       {/* Before (top layer, clipped to reveal window) */}
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-        <PanelBackground isBefore={true} />
+        <PanelBackground isBefore={true} checkIn={checkIn} />
       </div>
 
       {/* Divider line */}

@@ -91,6 +91,8 @@ export function LoginForm() {
               <button
                 type="button"
                 onClick={() => setSelectorOpen((o) => !o)}
+                aria-expanded={selectorOpen}
+                aria-controls="demo-account-list"
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md border border-border bg-background hover:bg-muted/50 transition-colors text-left"
               >
                 <div className="flex items-center justify-center w-6 h-6 rounded-md shrink-0" style={{ background: selectedAccount.color }}>
@@ -104,7 +106,7 @@ export function LoginForm() {
               </button>
 
               {selectorOpen && (
-                <div className="absolute top-full mt-1 left-0 right-0 bg-white border border-border rounded-lg shadow-lg z-50 overflow-hidden">
+                <div id="demo-account-list" className="absolute top-full mt-1 left-0 right-0 bg-white border border-border rounded-lg shadow-lg z-50 overflow-hidden">
                   {DEMO_ACCOUNTS.map((account) => {
                     const Icon = ACCOUNT_ICONS[account.email]
                     return (
@@ -131,8 +133,9 @@ export function LoginForm() {
 
           <form action={action} className="space-y-4">
             <div>
-              <label className="text-xs font-medium text-foreground block mb-1.5">{dict.login.email}</label>
+              <label htmlFor="login-email" className="text-xs font-medium text-foreground block mb-1.5">{dict.login.email}</label>
               <input
+                id="login-email"
                 name="email"
                 type="email"
                 required
@@ -142,8 +145,9 @@ export function LoginForm() {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-foreground block mb-1.5">{dict.login.password}</label>
+              <label htmlFor="login-password" className="text-xs font-medium text-foreground block mb-1.5">{dict.login.password}</label>
               <input
+                id="login-password"
                 name="password"
                 type="password"
                 required
