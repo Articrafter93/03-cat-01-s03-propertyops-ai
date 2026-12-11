@@ -134,7 +134,7 @@ export function IncidentsClient({ rows }: { rows: IncidentRow[] }) {
                       <TableCell>
                         <div className="flex items-center gap-1.5">
                           <SlaIndicator incident={row.incident} showLabel />
-                          <span className="text-xs text-muted-foreground hidden xl:inline">{row.createdRelative}</span>
+                          <span className="text-xs text-muted-foreground hidden 2xl:inline">{row.createdRelative}</span>
                         </div>
                       </TableCell>
                       <TableCell>

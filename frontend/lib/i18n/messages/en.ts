@@ -71,6 +71,8 @@ export const en = {
     kpiIncidentsSub: '{open} open · {inProcess} in progress',
     kpiActiveTenants: 'Active tenants',
     kpiActiveTenantsSub: '{count} in checkout process',
+    kpiLeadScore: 'Avg. lead score',
+    kpiLeadScoreSub: '{count} leads · {review} in manual review',
     pointsUnit: 'pts',
     paymentsPending: '{count} pending payment',
     paymentsPendingPlural: '{count} pending payments',

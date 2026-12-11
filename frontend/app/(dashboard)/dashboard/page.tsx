@@ -7,11 +7,11 @@ import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
   BarChart3, Users, AlertTriangle, CheckSquare,
-  FileCheck, UserCheck, Camera, LogOut, Banknote, UserPlus,
+  FileCheck, UserCheck, Camera, LogOut, Banknote, UserPlus, Gauge,
 } from "lucide-react";
 import {
   getKpiHistory, getIncidents, getTenants, getPayments,
-  getActivityFeed, getRooms,
+  getActivityFeed, getRooms, getLeads,
 } from "@/lib/data";
 import { revenue_by_property, occupancySnapshot, incidentCounts } from "@/lib/seed";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
@@ -27,13 +27,14 @@ function ChartSkeleton() {
 }
 
 export default async function DashboardPage() {
-  const [kpi_history, incidents, tenants, payments, activity_feed, rooms, dict, locale] = await Promise.all([
+  const [kpi_history, incidents, tenants, payments, activity_feed, rooms, leads, dict, locale] = await Promise.all([
     getKpiHistory(),
     getIncidents(),
     getTenants(),
     getPayments(),
     getActivityFeed(),
     getRooms(),
+    getLeads(),
     getDictionary(),
     getLocale(),
   ]);
@@ -57,6 +58,9 @@ export default async function DashboardPage() {
   const revenueMonthly = monthTotal(revenue_by_property[revenue_by_property.length - 1]);
   const prevMonthRevenue = monthTotal(revenue_by_property[revenue_by_property.length - 2]);
   const revenueDelta = prevMonthRevenue ? Math.round(((revenueMonthly - prevMonthRevenue) / prevMonthRevenue) * 100) : 0;
+  // The same leads and scores the onboarding board shows, so the average can be checked against it.
+  const avgLeadScore = leads.length ? Math.round(leads.reduce((sum, l) => sum + l.score, 0) / leads.length) : 0;
+  const leadsInReview = leads.filter((l) => l.status === "Revisión Manual").length;
   const trendOf = (delta: number) => (delta > 0 ? "up" : delta < 0 ? "down" : "neutral");
 
   return (
@@ -64,7 +68,7 @@ export default async function DashboardPage() {
       <TopBar title={d.title} subtitle={d.subtitle} />
       <main className="flex-1 overflow-y-auto p-6 bg-background">
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
           <KpiCard
             label={d.kpiOccupancy}
             value={`${occupancy.rate}%`}
@@ -98,6 +102,14 @@ export default async function DashboardPage() {
             icon={Users}
             iconColor="#6366f1"
             sub={d.kpiActiveTenantsSub.replace("{count}", String(checkoutTenantsCount))}
+          />
+          <KpiCard
+            label={d.kpiLeadScore}
+            value={String(avgLeadScore)}
+            unit="/ 100"
+            icon={Gauge}
+            iconColor="#0ea5e9"
+            sub={d.kpiLeadScoreSub.replace("{count}", String(leads.length)).replace("{review}", String(leadsInReview))}
           />
         </div>
 

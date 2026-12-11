@@ -73,6 +73,8 @@ export const es: typeof en = {
     kpiIncidentsSub: '{open} abiertas · {inProcess} en proceso',
     kpiActiveTenants: 'Inquilinos activos',
     kpiActiveTenantsSub: '{count} en proceso de salida',
+    kpiLeadScore: 'Score medio de leads',
+    kpiLeadScoreSub: '{count} leads · {review} en revisión manual',
     pointsUnit: 'pts',
     paymentsPending: '{count} pago pendiente',
     paymentsPendingPlural: '{count} pagos pendientes',
