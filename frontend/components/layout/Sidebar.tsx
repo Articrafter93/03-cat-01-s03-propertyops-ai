@@ -13,14 +13,14 @@ import type { UserRole } from "@/lib/roles";
 import { useDict } from "@/lib/i18n/client";
 import { LocaleToggle } from "@/components/LocaleToggle";
 
-type NavItem = { href: string; labelKey: keyof ReturnType<typeof useDict>["nav"]; icon: React.ComponentType<{ className?: string }>; badge?: number };
+type NavItem = { href: string; labelKey: keyof ReturnType<typeof useDict>["nav"]; icon: React.ComponentType<{ className?: string }>; countsIncidents?: true };
 
 const ADMIN_NAV: NavItem[] = [
   { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
   { href: "/onboarding", labelKey: "onboarding", icon: UserCheck },
   { href: "/tenants", labelKey: "tenants", icon: Users },
   { href: "/rooms", labelKey: "rooms", icon: Home },
-  { href: "/incidents", labelKey: "incidents", icon: AlertTriangle, badge: 3 },
+  { href: "/incidents", labelKey: "incidents", icon: AlertTriangle, countsIncidents: true },
   { href: "/checkout", labelKey: "checkout", icon: LogOut },
   { href: "/inspections", labelKey: "inspections", icon: Camera },
   { href: "/automations", labelKey: "automations", icon: Activity },
@@ -33,21 +33,23 @@ const TECHNICIAN_NAV: NavItem[] = [
 interface SidebarContentProps {
   userEmail?: string;
   role?: UserRole;
+  /** Unresolved incidents from the seed (open + in progress); 0 hides the badge. */
+  incidentBadge?: number;
   /** Called when a nav link is followed, so the mobile sheet can close itself. */
   onNavigate?: () => void;
 }
 
 // Desktop (md and up): the fixed sidebar. Below md it is hidden and MobileNav opens the same
 // SidebarContent in a sheet, so both menus come from one source and cannot drift apart.
-export function Sidebar({ userEmail, role }: { userEmail?: string; role?: UserRole }) {
+export function Sidebar({ userEmail, role, incidentBadge }: { userEmail?: string; role?: UserRole; incidentBadge?: number }) {
   return (
     <aside className="hidden md:flex flex-col w-60 shrink-0 h-full" style={{ background: "var(--sidebar)", borderRight: "1px solid var(--sidebar-border)" }}>
-      <SidebarContent userEmail={userEmail} role={role} />
+      <SidebarContent userEmail={userEmail} role={role} incidentBadge={incidentBadge} />
     </aside>
   );
 }
 
-export function SidebarContent({ userEmail, role, onNavigate }: SidebarContentProps) {
+export function SidebarContent({ userEmail, role, incidentBadge = 0, onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
   const dict = useDict();
   const navItems = role === 'technician' ? TECHNICIAN_NAV : ADMIN_NAV;
@@ -79,9 +81,10 @@ export function SidebarContent({ userEmail, role, onNavigate }: SidebarContentPr
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
-        {navItems.map(({ href, labelKey, icon: Icon, badge }) => {
+        {navItems.map(({ href, labelKey, icon: Icon, countsIncidents }) => {
           const isActive = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
           const label = dict.nav[labelKey];
+          const badge = countsIncidents ? incidentBadge : 0;
           return (
             <Link
               key={href}
@@ -99,7 +102,7 @@ export function SidebarContent({ userEmail, role, onNavigate }: SidebarContentPr
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span className="flex-1">{label}</span>
-              {badge && (
+              {badge > 0 && (
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "#dc2626", color: "white" }}>
                   {badge}
                 </span>

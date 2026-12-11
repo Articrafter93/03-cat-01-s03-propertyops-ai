@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Bell, CalendarDays } from "lucide-react";
 import { dictionaryFor, getLocale } from "@/lib/i18n/server";
 import { fmtDate } from "@/lib/i18n/format";
-import { NOW } from "@/lib/seed";
+import { NOW, incidentCounts } from "@/lib/seed";
 import { getSession } from "@/lib/auth";
 import { MobileNav } from "@/components/layout/MobileNav";
 
@@ -21,7 +21,7 @@ export async function TopBar({ title, subtitle }: TopBarProps) {
     <header className="h-14 shrink-0 flex items-center justify-between gap-3 px-4 md:px-6 bg-card border-b border-border">
       <div className="flex items-center min-w-0">
         {/* Menu button for small screens; it renders nothing visible from md up. */}
-        {session && <MobileNav userEmail={session.email} role={session.role} />}
+        {session && <MobileNav userEmail={session.email} role={session.role} incidentBadge={incidentCounts().unresolved} />}
         <div className="min-w-0">
           <h1 className="text-base font-semibold text-foreground leading-tight truncate">{title}</h1>
           {subtitle && <p className="text-xs text-muted-foreground truncate">{subtitle}</p>}

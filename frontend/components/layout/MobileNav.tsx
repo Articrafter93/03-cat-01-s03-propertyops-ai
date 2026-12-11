@@ -11,7 +11,7 @@ import { useDict } from "@/lib/i18n/client";
 // The sheet is a Base UI dialog: it traps focus while open, closes on Esc or on the backdrop,
 // returns focus to the button and sets aria-expanded / aria-controls on it. Following a link
 // closes it too, through onNavigate.
-export function MobileNav({ userEmail, role }: { userEmail?: string; role?: UserRole }) {
+export function MobileNav({ userEmail, role, incidentBadge }: { userEmail?: string; role?: UserRole; incidentBadge?: number }) {
   const [open, setOpen] = useState(false);
   const dict = useDict();
 
@@ -30,7 +30,7 @@ export function MobileNav({ userEmail, role }: { userEmail?: string; role?: User
         style={{ background: "var(--sidebar)" }}
       >
         <SheetTitle className="sr-only">{dict.nav.menuTitle}</SheetTitle>
-        <SidebarContent userEmail={userEmail} role={role} onNavigate={() => setOpen(false)} />
+        <SidebarContent userEmail={userEmail} role={role} incidentBadge={incidentBadge} onNavigate={() => setOpen(false)} />
         <SheetClose
           aria-label={dict.nav.closeMenu}
           className="absolute top-4 right-3 p-1.5 rounded-md transition-colors hover:bg-white/10"

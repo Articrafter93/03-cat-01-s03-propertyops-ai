@@ -11,9 +11,9 @@ import {
 } from "lucide-react";
 import {
   getKpiHistory, getIncidents, getTenants, getPayments,
-  getActivityFeed,
+  getActivityFeed, getRooms,
 } from "@/lib/data";
-import { revenue_by_property } from "@/lib/seed";
+import { revenue_by_property, occupancySnapshot, incidentCounts } from "@/lib/seed";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { fmtCurrency, fmtRelativeTime } from "@/lib/i18n/format";
 import { enActivityMessage } from "@/lib/i18n/seed-en";
@@ -27,25 +27,33 @@ function ChartSkeleton() {
 }
 
 export default async function DashboardPage() {
-  const [kpi_history, incidents, tenants, payments, activity_feed, dict, locale] = await Promise.all([
+  const [kpi_history, incidents, tenants, payments, activity_feed, rooms, dict, locale] = await Promise.all([
     getKpiHistory(),
     getIncidents(),
     getTenants(),
     getPayments(),
     getActivityFeed(),
+    getRooms(),
     getDictionary(),
     getLocale(),
   ]);
   const d = dict.dashboard;
 
   const latest = kpi_history[kpi_history.length - 1];
-  const prev = kpi_history[kpi_history.length - 8];
-  const openIncidents = incidents.filter((i) => i.status === "Abierta" || i.status === "En Proceso").length;
+  // The deltas read "vs previous month", so the baseline is the first point of the 30-day
+  // series (2026-03-26), one month before the latest (2026-04-24). The old `length - 8`
+  // point was only a week back.
+  const monthAgo = kpi_history[0] ?? latest;
+  const occupancy = occupancySnapshot(rooms);
+  // Percentage points, not a relative change, so the card labels it "pts".
+  const occupancyDelta = Math.round((occupancy.rate - monthAgo.occupancy_rate) * 10) / 10;
+  const incidentsNow = incidentCounts(incidents);
   const pendingPayments = payments.filter((p) => p.status === "Pendiente" || p.status === "Vencido").length;
   const activeTenantsCount = tenants.filter((t) => t.status === "Active").length;
+  const checkoutTenantsCount = tenants.filter((t) => t.status === "Checkout").length;
   const revenueMonthly = latest.revenue;
-  const prevRevenue = prev?.revenue ?? revenueMonthly;
-  const revenueDelta = Math.round(((revenueMonthly - prevRevenue) / prevRevenue) * 100);
+  const revenueDelta = monthAgo.revenue ? Math.round(((revenueMonthly - monthAgo.revenue) / monthAgo.revenue) * 100) : 0;
+  const trendOf = (delta: number) => (delta > 0 ? "up" : delta < 0 ? "down" : "neutral");
 
   return (
     <>
@@ -55,11 +63,12 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
           <KpiCard
             label={d.kpiOccupancy}
-            value={`${latest.occupancy_rate}%`}
+            value={`${occupancy.rate}%`}
             icon={BarChart3}
-            delta={latest.occupancy_rate - (prev?.occupancy_rate ?? latest.occupancy_rate)}
-            trend={latest.occupancy_rate > (prev?.occupancy_rate ?? 0) ? "up" : "neutral"}
-            sub={d.kpiOccupancySub}
+            delta={occupancyDelta}
+            deltaUnit={` ${d.pointsUnit}`}
+            trend={trendOf(occupancyDelta)}
+            sub={d.kpiOccupancySub.replace("{occupied}", String(occupancy.occupied)).replace("{total}", String(occupancy.total))}
             deltaSuffix={dict.common.vsPrevMonth}
           />
           <KpiCard
@@ -67,23 +76,24 @@ export default async function DashboardPage() {
             value={fmtCurrency(revenueMonthly, locale)}
             icon={Banknote}
             delta={revenueDelta}
-            trend={revenueDelta > 0 ? "up" : revenueDelta < 0 ? "down" : "neutral"}
+            trend={trendOf(revenueDelta)}
             iconColor="#0d9488"
+            sub={(pendingPayments !== 1 ? d.paymentsPendingPlural : d.paymentsPending).replace("{count}", String(pendingPayments))}
             deltaSuffix={dict.common.vsPrevMonth}
           />
           <KpiCard
             label={d.kpiOpenIncidents}
-            value={String(openIncidents)}
+            value={String(incidentsNow.unresolved)}
             icon={AlertTriangle}
             iconColor="#f59e0b"
-            sub={(pendingPayments !== 1 ? d.paymentsPendingPlural : d.paymentsPending).replace("{count}", String(pendingPayments))}
+            sub={d.kpiIncidentsSub.replace("{open}", String(incidentsNow.open)).replace("{inProcess}", String(incidentsNow.inProcess))}
           />
           <KpiCard
             label={d.kpiActiveTenants}
             value={String(activeTenantsCount)}
             icon={Users}
             iconColor="#6366f1"
-            sub={d.kpiActiveTenantsSub}
+            sub={d.kpiActiveTenantsSub.replace("{count}", String(checkoutTenantsCount))}
           />
         </div>
 

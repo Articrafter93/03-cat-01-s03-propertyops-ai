@@ -111,8 +111,8 @@
     { "date": "2026-04-20", "occupancy_rate": 87.5, "revenue": 6240, "open_incidents": 4, "resolved": 12 },
     { "date": "2026-04-21", "occupancy_rate": 87.5, "revenue": 6240, "open_incidents": 3, "resolved": 13 },
     { "date": "2026-04-22", "occupancy_rate": 87.5, "revenue": 6240, "open_incidents": 3, "resolved": 13 },
-    { "date": "2026-04-23", "occupancy_rate": 87.5, "revenue": 6240, "open_incidents": 3, "resolved": 14 },
-    { "date": "2026-04-24", "occupancy_rate": 87.5, "revenue": 6240, "open_incidents": 3, "resolved": 14 }
+    { "date": "2026-04-23", "occupancy_rate": 75, "revenue": 6240, "open_incidents": 3, "resolved": 14 },
+    { "date": "2026-04-24", "occupancy_rate": 75, "revenue": 6240, "open_incidents": 3, "resolved": 14 }
   ],
   "revenue_by_property": [
     { "month": "Feb", "prop001": 3450, "prop002": 2200 },

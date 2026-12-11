@@ -70,3 +70,24 @@ export function getTenantIncidents(tenantId: string) {
 export function getRoomInspections(roomId: string) {
   return inspections.filter((i) => i.room_id === roomId);
 }
+
+/**
+ * Occupancy from the rooms table itself: occupied ÷ total. The dashboard KPI and /rooms
+ * both read it, so they cannot disagree about a room in maintenance (it counts in the
+ * total but not as occupied).
+ */
+export function occupancySnapshot(roomList: Room[] = rooms) {
+  const total = roomList.length;
+  const occupied = roomList.filter((r) => r.status === "Occupied").length;
+  const available = roomList.filter((r) => r.status === "Available").length;
+  const maintenance = roomList.filter((r) => r.status === "Maintenance").length;
+  const rate = total === 0 ? 0 : Math.round((occupied / total) * 1000) / 10;
+  return { total, occupied, available, maintenance, rate };
+}
+
+/** Unresolved incidents split by state; the dashboard KPI and the sidebar badge share it. */
+export function incidentCounts(list: Incident[] = incidents) {
+  const open = list.filter((i) => i.status === "Abierta").length;
+  const inProcess = list.filter((i) => i.status === "En Proceso").length;
+  return { open, inProcess, unresolved: open + inProcess };
+}
