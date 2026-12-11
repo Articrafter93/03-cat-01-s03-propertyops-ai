@@ -9,6 +9,15 @@ export const es: typeof en = {
     all: 'Todas',
     none: '—',
     vsPrevMonth: 'vs mes anterior',
+    sampleDataAsOf: 'Datos de ejemplo al {date}',
+    openIncidents: 'Incidencias abiertas',
+  },
+  notFound: {
+    title: 'Página no encontrada',
+    body: 'Esta página no existe en la demo de PropertyOps AI. Puede que se haya movido o que la dirección tenga un error.',
+    toDashboard: 'Volver al dashboard',
+    toIncidents: 'Volver a mis incidencias',
+    toSignIn: 'Ir a iniciar sesión',
   },
   locale: {
     label: 'Idioma',
@@ -31,7 +40,7 @@ export const es: typeof en = {
   },
   roles: {
     admin: 'Administrador',
-    tecnico: 'Técnico de Mantenimiento',
+    technician: 'Técnico de Mantenimiento',
   },
   login: {
     signIn: 'Iniciar sesión',
@@ -47,13 +56,13 @@ export const es: typeof en = {
     account: {
       adminLabel: 'Administrador',
       adminSub: 'Acceso completo al dashboard',
-      tecnicoLabel: 'Técnico de Mantenimiento',
-      tecnicoSub: 'Vista acotada a incidencias',
+      technicianLabel: 'Técnico de Mantenimiento',
+      technicianSub: 'Vista acotada a incidencias',
     },
   },
   dashboard: {
     title: 'Dashboard Ejecutivo',
-    subtitle: 'Resumen operativo en tiempo real',
+    subtitle: 'Resumen operativo · datos de ejemplo',
     kpiOccupancy: 'Tasa de ocupación',
     kpiOccupancySub: '7 de 8 habitaciones',
     kpiRevenue: 'Ingresos del mes',
@@ -76,9 +85,9 @@ export const es: typeof en = {
     demoTitle: 'Entorno de demostración sandbox',
     demoBody: 'Todos los datos manejados en esta demo son ficticios: nombres, emails, DNIs, teléfonos y contratos son inventados y no corresponden a personas reales. Esta política describe el patrón de privacidad que se aplicaría en un entorno de producción real.',
     title: 'Política de Privacidad',
-    lastUpdated: 'Última actualización: 25 de junio de 2026',
+    lastUpdated: 'Última actualización: 11 de diciembre de 2026',
     s1Title: '1. Responsable del tratamiento',
-    s1Body: 'El responsable del tratamiento de los datos personales gestionados a través de esta plataforma es el administrador de propiedades que la opera. En este entorno de demo, el responsable es Antigravity Projects (datos ficticios; entorno de demostración).',
+    s1Body: 'El responsable del tratamiento de los datos personales gestionados a través de esta plataforma es el administrador de propiedades que la opera. En este entorno de demo, el responsable es una empresa ficticia de administración de propiedades (datos ficticios; entorno de demostración).',
     s2Title: '2. Datos personales tratados',
     s2Intro: 'La plataforma gestiona las siguientes categorías de datos de inquilinos y candidatos:',
     s2Items: [
@@ -331,7 +340,7 @@ export const es: typeof en = {
   },
   incidents: {
     titleAdmin: 'Centro de Incidencias',
-    titleTecnico: 'Mis Incidencias Asignadas',
+    titleTechnician: 'Mis Incidencias Asignadas',
     subtitle: '{open} abiertas · {inProcess} en proceso · {resolved} resueltas',
     roleNotice: 'Vista acotada — solo se muestran las incidencias que tienes asignadas.',
     chipOpen: 'Abiertas',

@@ -15,7 +15,7 @@ import { test, expect } from '@playwright/test'
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:3000'
 const ADMIN = { email: 'admin@propertyops.demo', password: 'Demo1234!' }
-const TECH = { email: 'tecnico@propertyops.demo', password: 'Demo1234!' }
+const TECH = { email: 'technician@propertyops.demo', password: 'Demo1234!' }
 
 async function login(page, { email, password }: { email: string; password: string }) {
   await page.goto(`${BASE}/login`)

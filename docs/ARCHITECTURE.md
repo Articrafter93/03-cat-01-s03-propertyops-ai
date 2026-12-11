@@ -1,63 +1,63 @@
-# PropertyOps AI — Arquitectura del Sistema (Diseño Objetivo)
+# PropertyOps AI — System Architecture (Target Design)
 
-Plataforma de automatización de ciclo completo para gestión de habitaciones en alquiler: desde la captación del candidato hasta la devolución de depósito, con IA multimodal, WhatsApp Business y dashboard en tiempo real.
+Full-cycle automation platform for managing rooms for rent: from applicant intake to deposit return, with multimodal AI, WhatsApp Business and a real-time dashboard.
 
-> **Estado de implementación (honesto).** Este documento describe la **arquitectura objetivo
-> (diseño)**, no el estado construido. Lo **implementado** en el repo es el **dashboard
-> Next.js 16** con datos de demostración **estáticos** (`seed.json`) y **autenticación mock
-> local** por cookie. La capa de automatización multi-servicio (Make · GAS · WhatsApp · OpenAI
-> · Drive) descrita abajo es el **blueprint de diseño y NO está construida** como integraciones
-> vivas. En los diagramas, la capa de persistencia objetivo se representa como **PostgreSQL**
-> (base de datos relacional de producción propuesta); en el build actual esos datos viven como
-> `seed.json` estático. Los diagramas representan el flujo propuesto, no el construido.
+> **Implementation status (honest).** This document describes the **target architecture
+> (design)**, not what has been built. What is **implemented** in the repo is the **Next.js 16
+> dashboard** with **static** demo data (`seed.json`) and **local mock authentication** via
+> cookie. The multi-service automation layer (Make · GAS · WhatsApp · OpenAI
+> · Drive) described below is the **design blueprint and is NOT built** as live
+> integrations. In the diagrams, the target persistence layer is represented as **PostgreSQL**
+> (the proposed production relational database); in the current build that data lives as a
+> static `seed.json`. The diagrams show the proposed flow, not the built one.
 
 ---
 
-## Stack tecnológico
+## Technology stack
 
-| Capa | Tecnología | Estado |
+| Layer | Technology | Status |
 |------|-----------|--------|
-| Dashboard | Next.js 16 + TypeScript + Tailwind v4 + Recharts | ✅ Implementado |
-| Datos | `seed.json` estático tipado (`lib/seed.ts`) | ✅ Implementado |
-| Auth | Mock local por cookie (gate `NEXT_PUBLIC_DEMO_AUTH`) | ✅ Implementado |
-| Persistencia de producción (objetivo) | PostgreSQL | 📐 Diseño (no construido) |
-| Orquestación | Make (Integromat) — 5 escenarios | 📐 Diseño (no construido) |
-| Lógica de negocio | Google Apps Script (GAS) — 7 scripts | 📐 Diseño (no construido) |
-| Documentos | Google Drive + Google Docs | 📐 Diseño (no construido) |
-| Comunicación | WhatsApp Business Cloud API | 📐 Diseño (no construido) |
-| IA | OpenAI GPT-4o + GPT-4o-mini | 📐 Diseño (no construido) |
-| Firma electrónica | DocuSign / PandaDoc | 📐 Diseño (placeholder) |
-| Despliegue | Vercel | 🎯 Objetivo |
+| Dashboard | Next.js 16 + TypeScript + Tailwind v4 + Recharts | ✅ Implemented |
+| Data | Typed static `seed.json` (`lib/seed.ts`) | ✅ Implemented |
+| Auth | Local mock via cookie (`NEXT_PUBLIC_DEMO_AUTH` gate) | ✅ Implemented |
+| Production persistence (target) | PostgreSQL | 📐 Design (not built) |
+| Orchestration | Make (Integromat) — 5 scenarios | 📐 Design (not built) |
+| Business logic | Google Apps Script (GAS) — 7 scripts | 📐 Design (not built) |
+| Documents | Google Drive + Google Docs | 📐 Design (not built) |
+| Communication | WhatsApp Business Cloud API | 📐 Design (not built) |
+| AI | OpenAI GPT-4o + GPT-4o-mini | 📐 Design (not built) |
+| E-signature | DocuSign / PandaDoc | 📐 Design (placeholder) |
+| Deployment | Vercel | 🎯 Target |
 
 ---
 
-## Flujo end-to-end (diseño propuesto)
+## End-to-end flow (proposed design)
 
 ```mermaid
 flowchart TD
-    WF([Formulario Web]) -->|POST webhook| S01[Escenario 01\nIntake & Scoring]
+    WF([Web Form]) -->|POST webhook| S01[Scenario 01\nIntake & Scoring]
     S01 -->|GAS doPost| GAS_SCORE[lead_scoring.gs\nScore 0-100]
     GAS_SCORE --> S01
     S01 -->|Create/Update| AT_LEADS[(PostgreSQL\nLeads)]
-    S01 -->|CreateFolder| DRIVE[(Google Drive\nExpedientes)]
+    S01 -->|CreateFolder| DRIVE[(Google Drive\nCase Files)]
     S01 -->|Template WA| WA[WhatsApp\nBusiness API]
 
-    AT_LEADS -->|Watch Status=Approved| S02[Escenario 02\nOnboarding]
-    S02 -->|GAS doPost| GAS_CONT[contract_generator.gs\nPDF contrato]
+    AT_LEADS -->|Watch Status=Approved| S02[Scenario 02\nOnboarding]
+    S02 -->|GAS doPost| GAS_CONT[contract_generator.gs\nContract PDF]
     GAS_CONT --> DRIVE
     S02 -->|Create| AT_CONT[(PostgreSQL\nContracts)]
     S02 -->|Update| AT_ROOMS[(PostgreSQL\nRooms → Occupied)]
     S02 -->|Update| AT_TENANTS[(PostgreSQL\nTenants → Active)]
     S02 -->|Template WA| WA
 
-    WA -->|Inbound message| S03[Escenario 03\nIncident Mgmt]
+    WA -->|Inbound message| S03[Scenario 03\nIncident Mgmt]
     S03 -->|GPT-4o-mini NLP| OAI_MINI[OpenAI\nGPT-4o-mini]
     OAI_MINI --> S03
     S03 -->|Create| AT_INC[(PostgreSQL\nIncidents)]
     S03 -->|Search| AT_TECH[(PostgreSQL\nTechnicians)]
     S03 -->|Template WA x2| WA
 
-    DRIVE -->|New photo| S04[Escenario 04\nAI Inspection]
+    DRIVE -->|New photo| S04[Scenario 04\nAI Inspection]
     S04 -->|GAS doPost base64| GAS_INSP[inspection.gs\nGPT-4o Vision]
     GAS_INSP -->|API call| OAI_VISION[OpenAI\nGPT-4o Vision]
     OAI_VISION --> GAS_INSP
@@ -66,19 +66,19 @@ flowchart TD
     S04 -->|Create| AT_PAY[(PostgreSQL\nPayments)]
     S04 -->|Template WA| WA
 
-    CRON([CRON 07:00]) --> S05[Escenario 05\nKPI Reporting]
+    CRON([CRON 07:00]) --> S05[Scenario 05\nKPI Reporting]
     S05 -->|GAS doPost| GAS_KPI[kpi_reporter.gs\n12 KPIs]
     GAS_KPI -->|Read all tables| AT_LEADS & AT_INC & AT_TENANTS & AT_PAY
     GAS_KPI --> S05
     S05 -->|Create| AT_KPI[(PostgreSQL\nDaily_KPIs)]
-    S05 -->|HTML email| GMAIL[Gmail\nResumen gestor]
+    S05 -->|HTML email| GMAIL[Gmail\nProperty Manager Summary]
 
     AT_KPI & AT_INC & AT_TENANTS & AT_ROOMS -->|Static seed| DASH[Next.js Dashboard\nVercel]
 ```
 
 ---
 
-## Dependencias entre scripts GAS
+## Dependencies between GAS scripts
 
 ```mermaid
 graph LR
@@ -113,7 +113,7 @@ graph LR
     LS -->|Audit| TAL
 
     CG -->|Read template| DRIVE_T[(Drive Template)]
-    CG -->|Write PDF| DRIVE_C[(Drive Contratos)]
+    CG -->|Write PDF| DRIVE_C[(Drive Contracts)]
     CG -->|Read| TT & TR
     CG -->|Write| TC
     CG -->|Audit| TAL
@@ -122,7 +122,7 @@ graph LR
     KR -->|Write| TK
     KR -->|Audit| TAL
 
-    IN -->|Read photo| DRIVE_P[(Drive Inspecciones)]
+    IN -->|Read photo| DRIVE_P[(Drive Inspections)]
     IN -->|OpenAI GPT-4o| OAI[(OpenAI API)]
     IN -->|Read baseline| TVI
     IN -->|Write| TVI
@@ -141,9 +141,9 @@ graph LR
 
 ---
 
-## Módulos y escenarios Make
+## Make modules and scenarios
 
-| # | Escenario | Trigger | Pasos | GAS llamado |
+| # | Scenario | Trigger | Steps | GAS called |
 |---|-----------|---------|-------|-------------|
 | 01 | Pre-onboarding & Intake | Webhook POST form | 10 | `lead_scoring.gs` |
 | 02 | Tenant Onboarding | DB Watch (Lead=Approved) | 11 | `contract_generator.gs` |
@@ -153,11 +153,11 @@ graph LR
 
 ---
 
-## Base de datos objetivo — PostgreSQL (16 tablas)
+## Target database — PostgreSQL (16 tables)
 
-Ver [DATABASE.md](DATABASE.md) para el schema completo con todos los campos, tipos y relaciones.
+See [DATABASE.md](DATABASE.md) for the full schema with all fields, types and relationships.
 
-**Relaciones clave:**
+**Key relationships:**
 ```
 Properties ──< Rooms ──< Beds
                Rooms ──< Tenants ──< Contracts
@@ -171,30 +171,30 @@ Properties ──< Rooms ──< Beds
 
 ---
 
-## Dashboard frontend (Next.js 16)
+## Frontend dashboard (Next.js 16)
 
-8 pantallas estáticas (SSG) desplegadas en Vercel:
+8 dashboard screens, server-rendered on demand and deployed on Vercel:
 
-| Ruta | Descripción |
+| Route | Description |
 |------|-------------|
-| `/dashboard` | KPIs ejecutivos, tendencia 30 días, activity feed |
-| `/onboarding` | Kanban de leads (4 columnas) con score badge |
-| `/inquilinos` | Tabla de inquilinos activos con búsqueda |
-| `/inquilinos/[id]` | Expediente: Resumen / Pagos / Incidencias / Docs |
-| `/habitaciones` | Grid de habitaciones por propiedad |
-| `/habitaciones/[id]` | Inventario checklist + historial inspecciones |
-| `/incidencias` | Tabla con semáforo SLA, filtros, row expansion |
-| `/checkout` | Lista de salidas + wizard 4-pasos |
-| `/inspecciones` | Lista de inspecciones con AI score |
-| `/inspecciones/[id]` | Slider antes/después, donut score, tabla cargos |
-| `/automatizaciones` | Estado de 5 escenarios Make + error log |
+| `/dashboard` | Executive KPIs, 30-day trend, activity feed |
+| `/onboarding` | Lead kanban (4 columns) with score badge |
+| `/tenants` | Table of active tenants with search |
+| `/tenants/[id]` | Tenant file: Summary / Payments / Incidents / Docs |
+| `/rooms` | Grid of rooms by property |
+| `/rooms/[id]` | Inventory checklist + inspection history |
+| `/incidents` | Table with SLA traffic light, filters, row expansion |
+| `/checkout` | Move-out list + 4-step wizard |
+| `/inspections` | Inspections list with AI score |
+| `/inspections/[id]` | Before/after slider, score donut, charges table |
+| `/automations` | Status of 5 Make scenarios + error log |
 
 ---
 
-## Seguridad y compliance
+## Security and compliance
 
-- **Secrets:** Variables de entorno en Make + `CONFIG` en GAS. Nunca en código fuente.
-- **PII:** Carpetas Drive con acceso restringido por inquilino. `shareFileWithTenant()` solo añade viewer.
-- **Audit trail:** Todo write/update pasa por `writeAuditLog()` en `utils.gs` → tabla `Audit_Log`.
-- **Idempotencia:** Todos los escenarios Make tienen `idempotency_key` con ventana temporal y guard field en la base de datos.
-- **Reintentos:** Strategy `exponential backoff` (3 intentos, inicio 2-5s) en todos los escenarios.
+- **Secrets:** Environment variables in Make + `CONFIG` in GAS. Never in source code.
+- **PII:** Drive folders with access restricted per tenant. `shareFileWithTenant()` only adds a viewer.
+- **Audit trail:** Every write/update goes through `writeAuditLog()` in `utils.gs` → `Audit_Log` table.
+- **Idempotency:** All Make scenarios have an `idempotency_key` with a time window and a guard field in the database.
+- **Retries:** `exponential backoff` strategy (3 attempts, starting at 2-5s) in all scenarios.

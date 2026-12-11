@@ -1,15 +1,15 @@
 // Demo identity for the portfolio sandbox: who a session cookie belongs to and what that role may open.
 // This module has no imports on purpose: the proxy, the server helpers and the unit tests share it as-is.
-export type UserRole = 'admin' | 'tecnico';
+export type UserRole = 'admin' | 'technician';
 
 // Demo email → role mapping (sandbox only; never use real credentials here)
 const DEMO_ROLE_MAP: Record<string, UserRole> = {
   'admin@propertyops.demo': 'admin',
-  'tecnico@propertyops.demo': 'tecnico',
+  'technician@propertyops.demo': 'technician',
 };
 
-// Technician ID assigned to the demo tecnico account
-export const DEMO_TECNICO_ID = 'TEC-001';
+// Technician ID assigned to the demo technician account
+export const DEMO_TECHNICIAN_ID = 'TEC-001';
 
 // Cookie that carries the signed demo session. The proxy and lib/auth.ts both read it the same way:
 // verifySessionValue (lib/session-token.ts) checks the signature, then resolveSession below.
@@ -45,11 +45,11 @@ export function resolveSession(
   return role ? { email, role } : null;
 }
 
-// Routes the tecnico role is allowed to access
-const TECNICO_ALLOWED = ['/incidents'];
+// Routes the technician role is allowed to access
+const TECHNICIAN_ALLOWED = ['/incidents'];
 
 // A route matches its own path or a sub-path (/incidents, /incidents/42), never a longer sibling (/incidentsX).
 export function isPathAllowed(role: UserRole, pathname: string): boolean {
   if (role === 'admin') return true;
-  return TECNICO_ALLOWED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  return TECHNICIAN_ALLOWED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }

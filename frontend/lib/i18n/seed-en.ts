@@ -24,7 +24,7 @@ const activityMessage: Record<string, string> = {
   'ACT-003': 'Move-out inspection INSP-002 completed — ROOM-203 (Score: 68)',
   'ACT-004': 'Lead LEAD-005 (Andrés Vidal) auto-approved — Score: 91',
   'ACT-005': 'Rent paid — Carmen Ruiz €750 (ROOM-101)',
-  'ACT-006': 'Incident INC-004 resolved — Bulb ROOM-104 (Pedro Sánchez)',
+  'ACT-006': 'Incident INC-004 resolved — Bulb ROOM-104 (Tomás Larrabe)',
   'ACT-007': 'Move-out process started — Roberto Molina (ROOM-203)',
   'ACT-008': 'New lead received — María Flores Campos (Score: 68)',
 }

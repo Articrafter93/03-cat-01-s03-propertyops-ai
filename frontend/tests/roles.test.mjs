@@ -5,11 +5,11 @@ import assert from 'node:assert/strict'
 import { getRole, isDemoAuthEnabled, isPathAllowed, resolveSession } from '../lib/roles.ts'
 
 const ADMIN = 'admin@propertyops.demo'
-const TECH = 'tecnico@propertyops.demo'
+const TECH = 'technician@propertyops.demo'
 
 test('getRole maps the two demo accounts', () => {
   assert.equal(getRole(ADMIN), 'admin')
-  assert.equal(getRole(TECH), 'tecnico')
+  assert.equal(getRole(TECH), 'technician')
 })
 
 test('getRole gives no role to a missing or unknown email instead of falling back to admin', () => {
@@ -27,7 +27,7 @@ test('getRole ignores keys inherited from Object.prototype', () => {
 
 test('resolveSession returns the demo identity only while the demo login is enabled', () => {
   assert.deepEqual(resolveSession(ADMIN, true), { email: ADMIN, role: 'admin' })
-  assert.deepEqual(resolveSession(TECH, true), { email: TECH, role: 'tecnico' })
+  assert.deepEqual(resolveSession(TECH, true), { email: TECH, role: 'technician' })
   assert.equal(resolveSession(ADMIN, false), null)
 })
 
@@ -59,9 +59,9 @@ test('isDemoAuthEnabled requires the exact opt-in value', () => {
 
 test('isPathAllowed lets admin open everything and scopes the technician to /incidents', () => {
   assert.equal(isPathAllowed('admin', '/rooms'), true)
-  assert.equal(isPathAllowed('tecnico', '/incidents'), true)
-  assert.equal(isPathAllowed('tecnico', '/incidents/42'), true)
-  assert.equal(isPathAllowed('tecnico', '/incidentsX'), false)
-  assert.equal(isPathAllowed('tecnico', '/rooms'), false)
-  assert.equal(isPathAllowed('tecnico', '/dashboard'), false)
+  assert.equal(isPathAllowed('technician', '/incidents'), true)
+  assert.equal(isPathAllowed('technician', '/incidents/42'), true)
+  assert.equal(isPathAllowed('technician', '/incidentsX'), false)
+  assert.equal(isPathAllowed('technician', '/rooms'), false)
+  assert.equal(isPathAllowed('technician', '/dashboard'), false)
 })

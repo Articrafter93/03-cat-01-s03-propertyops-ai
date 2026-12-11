@@ -19,7 +19,7 @@ Executive dashboard for managing rooms-for-rent operations — covering the full
 | Dashboard | Next.js 16 (App Router) · TypeScript · Tailwind v4 · shadcn/ui · Recharts | ✅ Implemented |
 | Data | Static seed (`frontend/data/seed.json`, fixed date 2026-04-25) typed via `lib/seed.ts` | ✅ Implemented |
 | Auth | Local mock via an HMAC-signed cookie (`lib/auth.ts`, `lib/session-token.ts`, gated by `NEXT_PUBLIC_DEMO_AUTH`) | ✅ Implemented |
-| Deployment | Vercel | 🎯 Target |
+| Deployment | Vercel — [propertyops-ai-zeta.vercel.app](https://propertyops-ai-zeta.vercel.app) | ✅ Deployed |
 
 ### Key technical decisions (the *why*)
 
@@ -71,7 +71,7 @@ Next.js 16 App Router, data from the typed static seed, "control-room" design (t
 - **Onboarding Kanban** — lead pipeline with score and actions
 - **Tenants** — table with individual file (payments, incidents, documents)
 - **Rooms** — grid by property + per-room inventory
-- **Incidents** — real-time SLA traffic-light, filters, row expansion
+- **Incidents** — SLA traffic-light (computed against the seed's fixed date), filters, row expansion
 - **Checkout** — 4-step wizard (notice → inspection → charges → close)
 - **Inspections** — before/after slider, AI-score donut, charges table
 - **Automations** — scenario monitor (simulated data) + error log
@@ -87,12 +87,13 @@ PropertyOps AI/
 │   │   ├── (dashboard)/         # Route group — 8 sections
 │   │   │   ├── dashboard/  onboarding/  tenants/[id]/
 │   │   │   ├── rooms/[id]/  incidents/  checkout/
-│   │   │   ├── inspections/[id]/  automations/
-│   │   │   ├── auth/                # Auth server actions (local mock)
-│   │   │   ├── login/              # Multi-role login
-│   │   │   ├── privacy/            # Privacy policy (public route)
-│   │   │   ├── layout.tsx
-│   │   │   └── page.tsx             # Redirect → /dashboard
+│   │   │   └── inspections/[id]/  automations/
+│   │   ├── auth/                # Auth server actions (local mock)
+│   │   ├── login/               # Multi-role login
+│   │   ├── privacy/             # Privacy policy (public route)
+│   │   ├── layout.tsx
+│   │   ├── not-found.tsx        # Branded 404 (EN/ES)
+│   │   └── page.tsx             # Redirect → /dashboard
 │   ├── components/
 │   │   ├── charts/              # OccupancyTrendChart, RevenueByPropertyChart
 │   │   ├── layout/              # Sidebar, TopBar, DashboardShell
@@ -113,10 +114,15 @@ PropertyOps AI/
 ├── docs/
 │   ├── ARCHITECTURE.md          # Target architecture design (Mermaid)
 │   └── DATABASE.md              # Conceptual data model (16 entities)
-└── src/                         # Reserved for target backend (not implemented)
-    ├── ai/                      # (empty)
-    └── automation/              # (empty)
+└── tests/
+    └── smoke.spec.ts            # Playwright smoke test of the role boundary (BASE_URL)
 ```
+
+### Demo data
+
+Every record in `frontend/data/seed.json` is fictitious. E-mail addresses use the reserved
+`example.com` domain, phone numbers are fictitious numbers from a range reserved for drama
+(Ofcom, `+44 7700 900000`–`900999`), and identity documents are placeholders (`DEMO-ID-001`…).
 
 ---
 
@@ -128,7 +134,7 @@ npm install && npm run dev
 # → http://localhost:3000/dashboard
 ```
 
-Requires a single variable in `frontend/.env.local` (see `frontend/.env.example`) to enable the
+Requires a single variable in `frontend/.env.local` (create the file with this line) to enable the
 local mock demo login:
 
 ```bash
@@ -136,7 +142,7 @@ NEXT_PUBLIC_DEMO_AUTH=enabled
 ```
 
 Demo accounts (password pre-filled `Demo1234!`): `admin@propertyops.demo` (admin → `/dashboard`),
-`tecnico@propertyops.demo` (technician → `/incidents`).
+`technician@propertyops.demo` (technician → `/incidents`).
 
 The session signing key needs no setup: `next.config.ts` generates one per build. Unit tests
 (Node.js 22.18 or newer, which loads the TypeScript modules under test natively):

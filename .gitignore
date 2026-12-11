@@ -38,7 +38,7 @@ tmp/
 *.tsbuildinfo
 next-env.d.ts
 
-# python (for automatizaciones)
+# python
 __pycache__/
 *.py[cod]
 venv/
@@ -49,7 +49,7 @@ automatizaciones/cerebro/memory/*.json
 !automatizaciones/cerebro/memory/*.schema.json
 !automatizaciones/cerebro/memory/accounts-memory.example.json
 
-# Andamiaje interno (excluido del repo publico) — publish-portfolio-project
+# Internal process scaffolding (kept out of the public repository)
 comunicacion-cliente
 BRIEF.md
 PLAN.md
@@ -73,4 +73,7 @@ vfh-final-deploy-dashboard.png
 VERIFICACION-FUNCIONAL-HUMANA.md
 REVISION-RECLUTADOR.md
 HERRAMIENTAS-EXTERNAS.md
+GATE-0-SEGURIDAD.md
+INSTRUCCIONES-CLIENTE-PROPERTYOPS-AI.md
+tests/SMOKE-RESULTS.md
 reports

@@ -7,6 +7,15 @@ export const en = {
     all: 'All',
     none: '—',
     vsPrevMonth: 'vs previous month',
+    sampleDataAsOf: 'Sample data as of {date}',
+    openIncidents: 'Open incidents',
+  },
+  notFound: {
+    title: 'Page not found',
+    body: 'This page does not exist in the PropertyOps AI demo. It may have been moved, or the address may be mistyped.',
+    toDashboard: 'Back to dashboard',
+    toIncidents: 'Back to my incidents',
+    toSignIn: 'Go to sign in',
   },
   locale: {
     label: 'Language',
@@ -29,7 +38,7 @@ export const en = {
   },
   roles: {
     admin: 'Administrator',
-    tecnico: 'Maintenance Technician',
+    technician: 'Maintenance Technician',
   },
   login: {
     signIn: 'Sign in',
@@ -45,13 +54,13 @@ export const en = {
     account: {
       adminLabel: 'Administrator',
       adminSub: 'Full dashboard access',
-      tecnicoLabel: 'Maintenance Technician',
-      tecnicoSub: 'Scoped to incidents',
+      technicianLabel: 'Maintenance Technician',
+      technicianSub: 'Scoped to incidents',
     },
   },
   dashboard: {
     title: 'Executive Dashboard',
-    subtitle: 'Real-time operational summary',
+    subtitle: 'Operational snapshot · sample data',
     kpiOccupancy: 'Occupancy rate',
     kpiOccupancySub: '7 of 8 rooms',
     kpiRevenue: 'Monthly revenue',
@@ -74,9 +83,9 @@ export const en = {
     demoTitle: 'Sandbox demonstration environment',
     demoBody: 'All data handled in this demo is fictitious: names, emails, IDs, phone numbers and contracts are made up and do not correspond to real people. This policy describes the privacy pattern that would apply in a real production environment.',
     title: 'Privacy Policy',
-    lastUpdated: 'Last updated: June 25, 2026',
+    lastUpdated: 'Last updated: December 11, 2026',
     s1Title: '1. Data controller',
-    s1Body: 'The controller of the personal data managed through this platform is the property manager that operates it. In this demo environment, the controller is Antigravity Projects (fictitious data; demonstration environment).',
+    s1Body: 'The controller of the personal data managed through this platform is the property manager that operates it. In this demo environment, the controller is a fictitious property management company (fictitious data; demonstration environment).',
     s2Title: '2. Personal data processed',
     s2Intro: 'The platform manages the following categories of tenant and applicant data:',
     s2Items: [
@@ -329,7 +338,7 @@ export const en = {
   },
   incidents: {
     titleAdmin: 'Incident Center',
-    titleTecnico: 'My Assigned Incidents',
+    titleTechnician: 'My Assigned Incidents',
     subtitle: '{open} open · {inProcess} in progress · {resolved} resolved',
     roleNotice: 'Scoped view — only the incidents assigned to you are shown.',
     chipOpen: 'Open',

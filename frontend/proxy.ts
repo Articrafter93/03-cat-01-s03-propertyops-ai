@@ -25,7 +25,7 @@ export function proxy(request: NextRequest) {
 
   if (session && isLoginPage) {
     const url = request.nextUrl.clone()
-    url.pathname = session.role === 'tecnico' ? '/incidents' : '/dashboard'
+    url.pathname = session.role === 'technician' ? '/incidents' : '/dashboard'
     return NextResponse.redirect(url)
   }
 

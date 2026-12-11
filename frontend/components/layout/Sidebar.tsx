@@ -26,16 +26,16 @@ const ADMIN_NAV: NavItem[] = [
   { href: "/automations", labelKey: "automations", icon: Activity },
 ];
 
-const TECNICO_NAV: NavItem[] = [
+const TECHNICIAN_NAV: NavItem[] = [
   { href: "/incidents", labelKey: "myIncidents", icon: AlertTriangle },
 ];
 
 export function Sidebar({ userEmail, role }: { userEmail?: string; role?: UserRole }) {
   const pathname = usePathname();
   const dict = useDict();
-  const navItems = role === 'tecnico' ? TECNICO_NAV : ADMIN_NAV;
-  const RoleIcon = role === 'tecnico' ? Wrench : ShieldCheck;
-  const roleLabel = role === 'tecnico' ? dict.roles.tecnico : dict.roles.admin;
+  const navItems = role === 'technician' ? TECHNICIAN_NAV : ADMIN_NAV;
+  const RoleIcon = role === 'technician' ? Wrench : ShieldCheck;
+  const roleLabel = role === 'technician' ? dict.roles.technician : dict.roles.admin;
 
   return (
     <aside className="flex flex-col w-60 shrink-0 h-full" style={{ background: "var(--sidebar)", borderRight: "1px solid var(--sidebar-border)" }}>
@@ -56,7 +56,7 @@ export function Sidebar({ userEmail, role }: { userEmail?: string; role?: UserRo
 
       {/* Role badge */}
       <div className="mx-3 mt-3 mb-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-sidebar-accent border border-sidebar-border">
-        <RoleIcon className="w-3 h-3 shrink-0" style={{ color: role === 'tecnico' ? '#a78bfa' : '#2aada0' }} />
+        <RoleIcon className="w-3 h-3 shrink-0" style={{ color: role === 'technician' ? '#a78bfa' : '#2aada0' }} />
         <span className="text-[10px] font-medium text-sidebar-foreground truncate">{roleLabel}</span>
       </div>
 
