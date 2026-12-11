@@ -124,6 +124,11 @@ Every record in `frontend/data/seed.json` is fictitious. E-mail addresses use th
 `example.com` domain, phone numbers are fictitious numbers from a range reserved for drama
 (Ofcom, `+44 7700 900000`–`900999`), and identity documents are placeholders (`DEMO-ID-001`…).
 
+The dataset is authored in Spanish, as the records of a Spain-based operator would be. The English
+interface (the default) translates stored values through a lookup layer instead of duplicating the data:
+free-text fields in `frontend/lib/i18n/seed-en.ts`, enum-like values in the `seedContent` and `statuses`
+maps of `frontend/lib/i18n/messages/`.
+
 ---
 
 ## Run locally
