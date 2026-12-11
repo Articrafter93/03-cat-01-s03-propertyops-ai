@@ -38,8 +38,8 @@ export function proxy(request: NextRequest) {
       const url = request.nextUrl.clone()
       url.pathname = '/incidents'
       // The incidents page tells the technician that the page they asked for is for administrators,
-      // instead of moving them without a word.
-      url.search = '?denied=1'
+      // instead of moving them without a word. The home page is just their starting point: no notice.
+      url.search = pathname === '/' ? '' : '?denied=1'
       return NextResponse.redirect(url)
     }
   }

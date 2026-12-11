@@ -56,6 +56,13 @@ test('technician is redirected away from admin-only /dashboard and told why', as
   await expect(page.getByRole('status').filter({ hasText: 'That page is for administrators' })).toBeVisible()
 })
 
+test('technician opening the home page lands on incidents without a notice', async ({ page }) => {
+  await login(page, TECH)
+  await page.goto(`${BASE}/`)
+  await expect(page).toHaveURL(/\/incidents$/)
+  await expect(page.getByText('That page is for administrators')).toHaveCount(0)
+})
+
 test('a protected page without a session opens the login with a reason', async ({ page }) => {
   await page.goto(`${BASE}/tenants`)
   await expect(page).toHaveURL(/\/login\?reason=signin$/)
