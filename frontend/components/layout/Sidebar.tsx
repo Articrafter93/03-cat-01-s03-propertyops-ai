@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Users, UserCheck, Home, AlertTriangle,
-  LogOut, Camera, Activity, ChevronRight, Building2, Wrench, ShieldCheck,
+  LogOut, Camera, Activity, ChevronRight, Building2, Wrench, ShieldCheck, FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/app/auth/actions";
@@ -125,6 +125,15 @@ export function SidebarContent({ userEmail, role, incidentBadge = 0, onNavigate 
           </div>
         </div>
         <LocaleToggle tone="dark" />
+        <Link
+          href="/privacy"
+          onClick={onNavigate}
+          className="flex items-center gap-1.5 px-2 text-[10px] underline underline-offset-2 hover:text-white"
+          style={{ color: "var(--sidebar-foreground)" }}
+        >
+          <FileText className="w-3 h-3" />
+          {dict.nav.privacy}
+        </Link>
         <form action={signOut}>
           <button
             type="submit"

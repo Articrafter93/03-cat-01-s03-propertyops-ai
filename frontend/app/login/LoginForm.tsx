@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState, useState, useRef, useEffect } from 'react'
+import Link from 'next/link'
 import { signIn } from '@/app/auth/actions'
 import { Building2, Loader2, ChevronDown, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react'
 import { DEMO_ACCOUNTS } from '@/lib/demo-accounts'
@@ -184,6 +185,10 @@ export function LoginForm({ notice = null }: { notice?: 'signin' | 'expired' | n
 
           <p className="text-[10px] text-muted-foreground text-center mt-4">
             {dict.login.fictitiousNote}
+            {' · '}
+            <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+              {dict.login.privacyLink}
+            </Link>
           </p>
         </div>
       </div>

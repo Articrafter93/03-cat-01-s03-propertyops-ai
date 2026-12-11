@@ -38,6 +38,7 @@ export const en = {
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     menuTitle: 'Navigation',
+    privacy: 'Privacy policy',
   },
   roles: {
     admin: 'Administrator',
@@ -56,6 +57,7 @@ export const en = {
     noticeExpired: 'Your session has ended. Sign in again to continue.',
     demoDisabled: 'Demo auth disabled. Set NEXT_PUBLIC_DEMO_AUTH=enabled.',
     fictitiousNote: 'Fictitious data — sandbox demonstration environment',
+    privacyLink: 'Privacy policy',
     account: {
       adminLabel: 'Administrator',
       adminSub: 'Full dashboard access',

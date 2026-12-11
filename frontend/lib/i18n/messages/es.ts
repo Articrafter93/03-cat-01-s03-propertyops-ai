@@ -40,6 +40,7 @@ export const es: typeof en = {
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
     menuTitle: 'Navegación',
+    privacy: 'Política de privacidad',
   },
   roles: {
     admin: 'Administrador',
@@ -58,6 +59,7 @@ export const es: typeof en = {
     noticeExpired: 'Tu sesión terminó. Vuelve a iniciar sesión para continuar.',
     demoDisabled: 'Demo auth deshabilitado. Configura NEXT_PUBLIC_DEMO_AUTH=enabled.',
     fictitiousNote: 'Datos ficticios — entorno de demostración sandbox',
+    privacyLink: 'Política de privacidad',
     account: {
       adminLabel: 'Administrador',
       adminSub: 'Acceso completo al dashboard',
