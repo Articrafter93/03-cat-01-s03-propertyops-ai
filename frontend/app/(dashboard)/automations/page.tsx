@@ -29,7 +29,16 @@ export default async function AutomatizacionesPage() {
           <div>
             <p className="text-xs font-semibold text-blue-800">{t.demoTitle}</p>
             <p className="text-xs text-blue-700 mt-0.5">
-              {t.demoBody1} <code className="text-[10px] font-mono">docs/ARCHITECTURE.md</code> {t.demoBody2}
+              {t.demoBody1}{" "}
+              <a
+                href="https://github.com/Articrafter93/03-cat-01-s03-propertyops-ai/blob/main/docs/ARCHITECTURE.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-sm font-mono text-[10px] font-semibold underline underline-offset-2 hover:text-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                docs/ARCHITECTURE.md<span className="sr-only"> {t.opensInNewTab}</span>
+              </a>{" "}
+              {t.demoBody2}
             </p>
           </div>
         </div>

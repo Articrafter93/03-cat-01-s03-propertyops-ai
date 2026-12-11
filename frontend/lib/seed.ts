@@ -70,21 +70,3 @@ export function getTenantIncidents(tenantId: string) {
 export function getRoomInspections(roomId: string) {
   return inspections.filter((i) => i.room_id === roomId);
 }
-
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(amount);
-}
-
-export function formatDate(dateStr: string): string {
-  return new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(dateStr));
-}
-
-export function formatRelativeTime(dateStr: string): string {
-  const diff = NOW.getTime() - new Date(dateStr).getTime();
-  const hours = Math.floor(diff / (1000 * 60 * 60));
-  const days = Math.floor(hours / 24);
-  if (days > 1) return `hace ${days} días`;
-  if (days === 1) return "hace 1 día";
-  if (hours > 1) return `hace ${hours} horas`;
-  return "hace menos de 1 hora";
-}

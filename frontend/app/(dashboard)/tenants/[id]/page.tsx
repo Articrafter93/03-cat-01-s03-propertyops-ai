@@ -40,6 +40,13 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
   const tenantIncidents = incidents.filter((i) => i.tenant_id === tenant.id);
   const totalPaid = tenantPayments.filter((p) => p.status === "Pagado").reduce((s, p) => s + p.amount, 0);
   const totalPending = tenantPayments.filter((p) => p.status !== "Pagado").reduce((s, p) => s + p.amount, 0);
+  /* Only the lease carries a signature status; the other files are simply on record. */
+  const documents = [
+    { label: t.docId, status: "En archivo" },
+    { label: t.docPayslip, status: "En archivo" },
+    ...(contract ? [{ label: t.docContract, status: contract.status }] : []),
+    { label: t.docInsurance, status: "En archivo" },
+  ];
 
   return (
     <>
@@ -114,7 +121,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                   </div>
                 </div>
                 <span className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <FileText className="w-3.5 h-3.5" /> {t.archivedDrive}
+                  <FileText className="w-3.5 h-3.5" /> {t.archivedDemo}
                 </span>
               </Card>
             )}
@@ -185,14 +192,14 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
 
               <TabsContent value="documents">
                 <div className="space-y-2">
-                  {[t.docId, t.docPayslip, t.docContract, t.docInsurance].map((doc, i) => (
-                    <Card key={i} className="p-4 shadow-none border border-border flex items-center gap-3">
+                  {documents.map((doc) => (
+                    <Card key={doc.label} className="p-4 shadow-none border border-border flex items-center gap-3">
                       <FileText className="w-4 h-4 text-primary shrink-0" />
                       <div className="flex-1">
-                        <p className="text-sm font-medium text-foreground">{doc}</p>
-                        <p className="text-xs text-muted-foreground">{t.archivedDrive}</p>
+                        <p className="text-sm font-medium text-foreground">{doc.label}</p>
+                        <p className="text-xs text-muted-foreground">{t.archivedDemo}</p>
                       </div>
-                      <StatusBadge status="Firmado" />
+                      <StatusBadge status={doc.status} />
                     </Card>
                   ))}
                 </div>
