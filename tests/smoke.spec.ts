@@ -49,10 +49,17 @@ test('technician logs in scoped to /incidents', async ({ page }) => {
   await expect(page.getByText('My Incidents')).toBeVisible()
 })
 
-test('technician is redirected away from admin-only /dashboard', async ({ page }) => {
+test('technician is redirected away from admin-only /dashboard and told why', async ({ page }) => {
   await login(page, TECH)
   await page.goto(`${BASE}/dashboard`)
-  await expect(page).toHaveURL(/\/incidents$/)
+  await expect(page).toHaveURL(/\/incidents\?denied=1$/)
+  await expect(page.getByRole('status').filter({ hasText: 'That page is for administrators' })).toBeVisible()
+})
+
+test('a protected page without a session opens the login with a reason', async ({ page }) => {
+  await page.goto(`${BASE}/tenants`)
+  await expect(page).toHaveURL(/\/login\?reason=signin$/)
+  await expect(page.getByRole('status').filter({ hasText: 'Sign in to open that page' })).toBeVisible()
 })
 
 test('logout returns to /login', async ({ page }) => {

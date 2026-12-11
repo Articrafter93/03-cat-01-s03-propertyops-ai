@@ -25,8 +25,8 @@ export function OccupancyTrendChart({ data }: Props) {
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-        <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#9ca3af" }} tickLine={false} axisLine={false} interval={2} />
-        <YAxis tick={{ fontSize: 10, fill: "#9ca3af" }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} domain={[0, 100]} />
+        <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#5f6673" }} tickLine={false} axisLine={false} interval={2} />
+        <YAxis tick={{ fontSize: 10, fill: "#5f6673" }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} domain={[0, 100]} />
         <Tooltip
           contentStyle={{ fontSize: 12, borderRadius: 6, border: "1px solid #e5e7eb", boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}
           formatter={(value) => [`${value}%`, dict.dashboard.occupancyTooltip]}

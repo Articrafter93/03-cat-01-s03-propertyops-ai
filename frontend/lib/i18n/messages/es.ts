@@ -54,6 +54,8 @@ export const es: typeof en = {
     submit: 'Entrar',
     submitting: 'Entrando…',
     invalidCredentials: 'Credenciales incorrectas.',
+    noticeSignIn: 'Inicia sesión para abrir esa página.',
+    noticeExpired: 'Tu sesión terminó. Vuelve a iniciar sesión para continuar.',
     demoDisabled: 'Demo auth deshabilitado. Configura NEXT_PUBLIC_DEMO_AUTH=enabled.',
     fictitiousNote: 'Datos ficticios — entorno de demostración sandbox',
     account: {
@@ -367,6 +369,7 @@ export const es: typeof en = {
     titleTechnician: 'Mis Incidencias Asignadas',
     subtitle: '{open} abiertas · {inProcess} en proceso · {resolved} resueltas',
     roleNotice: 'Vista acotada — solo se muestran las incidencias que tienes asignadas.',
+    roleDenied: 'Esa página es para administradores, así que volviste a tus incidencias.',
     chipOpen: 'Abiertas',
     chipInProcess: 'En Proceso',
     chipResolved: 'Resueltas',

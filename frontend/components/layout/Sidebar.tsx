@@ -67,7 +67,7 @@ export function SidebarContent({ userEmail, role, incidentBadge = 0, onNavigate 
           <span className="text-sm font-bold tracking-tight" style={{ color: "var(--sidebar-foreground)" }}>
             PropertyOps
           </span>
-          <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ background: "var(--sidebar-primary)", color: "white" }}>
+          <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ background: "var(--sidebar-primary)", color: "var(--sidebar)" }}>
             AI
           </span>
         </div>
@@ -116,7 +116,7 @@ export function SidebarContent({ userEmail, role, incidentBadge = 0, onNavigate 
       {/* Footer with locale toggle + logout */}
       <div className="px-4 py-4 border-t space-y-3" style={{ borderColor: "var(--sidebar-border)" }}>
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: "var(--sidebar-primary)", color: "white" }}>
+          <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: "var(--sidebar-primary)", color: "var(--sidebar)" }}>
             {userEmail ? userEmail[0].toUpperCase() : "A"}
           </div>
           <div className="flex-1 min-w-0">
@@ -124,12 +124,12 @@ export function SidebarContent({ userEmail, role, incidentBadge = 0, onNavigate 
             <p className="text-[10px] truncate" style={{ color: "var(--sidebar-foreground)", opacity: 0.6 }}>{userEmail ?? "propertyops.demo"}</p>
           </div>
         </div>
-        <LocaleToggle />
+        <LocaleToggle tone="dark" />
         <form action={signOut}>
           <button
             type="submit"
             className="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-colors hover:opacity-80"
-            style={{ background: "rgba(42,173,160,0.15)", color: "#2aada0" }}
+            style={{ background: "rgba(42,173,160,0.15)", color: "#5eead4" }}
           >
             <LogOut className="w-3 h-3" />
             {dict.nav.signOut}

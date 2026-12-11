@@ -52,6 +52,8 @@ export const en = {
     submit: 'Enter',
     submitting: 'Entering…',
     invalidCredentials: 'Invalid credentials.',
+    noticeSignIn: 'Sign in to open that page.',
+    noticeExpired: 'Your session has ended. Sign in again to continue.',
     demoDisabled: 'Demo auth disabled. Set NEXT_PUBLIC_DEMO_AUTH=enabled.',
     fictitiousNote: 'Fictitious data — sandbox demonstration environment',
     account: {
@@ -365,6 +367,7 @@ export const en = {
     titleTechnician: 'My Assigned Incidents',
     subtitle: '{open} open · {inProcess} in progress · {resolved} resolved',
     roleNotice: 'Scoped view — only the incidents assigned to you are shown.',
+    roleDenied: 'That page is for administrators, so you were brought back to your incidents.',
     chipOpen: 'Open',
     chipInProcess: 'In Progress',
     chipResolved: 'Resolved',

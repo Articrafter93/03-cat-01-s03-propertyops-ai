@@ -109,7 +109,7 @@ export default async function AutomatizacionesPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3.5 text-xs text-muted-foreground">
-                      {run.next_run ? fmtRelativeTime(run.next_run, locale) : <span className="text-muted-foreground/50">—</span>}
+                      {run.next_run ? fmtRelativeTime(run.next_run, locale) : <span className="text-muted-foreground">—</span>}
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2">

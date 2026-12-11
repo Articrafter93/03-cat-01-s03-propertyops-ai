@@ -32,7 +32,7 @@ function PanelBackground({ isBefore, checkIn }: { isBefore: boolean; checkIn: bo
       </div>
       <div
         className={`absolute top-2 ${isBefore ? "left-2" : "right-2"} px-2 py-0.5 rounded text-[10px] font-bold text-white`}
-        style={{ background: isBefore ? "#1a7070" : "#f59e0b" }}
+        style={{ background: isBefore ? "#1a7070" : "#b45309" }}
       >
         {checkIn ? (isBefore ? t.beforeTagCheckIn : t.afterTagCheckIn) : isBefore ? t.beforeTag : t.afterTag}
       </div>

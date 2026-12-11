@@ -17,7 +17,7 @@ const ACCOUNT_LABEL_KEYS: Record<string, 'admin' | 'technician'> = {
   'technician@propertyops.demo': 'technician',
 }
 
-export function LoginForm() {
+export function LoginForm({ notice = null }: { notice?: 'signin' | 'expired' | null }) {
   const dict = useDict()
   const [state, action, pending] = useActionState(signIn, null)
   const [email, setEmail] = useState('admin@propertyops.demo')
@@ -131,6 +131,14 @@ export function LoginForm() {
             </div>
           </div>
 
+          {notice && !errorText && (
+            <div role="status" className="mb-4 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200">
+              <p className="text-xs font-medium text-amber-900">
+                {notice === 'expired' ? dict.login.noticeExpired : dict.login.noticeSignIn}
+              </p>
+            </div>
+          )}
+
           <form action={action} className="space-y-4">
             <div>
               <label htmlFor="login-email" className="text-xs font-medium text-foreground block mb-1.5">{dict.login.email}</label>
@@ -158,8 +166,8 @@ export function LoginForm() {
             </div>
 
             {errorText && (
-              <div className="px-3 py-2 rounded-lg bg-red-50 border border-red-200">
-                <p className="text-xs text-red-700">{errorText}</p>
+              <div role="alert" className="px-3 py-2 rounded-lg bg-red-50 border border-red-200">
+                <p className="text-xs font-bold text-red-700">{errorText}</p>
               </div>
             )}
 

@@ -10,8 +10,10 @@ import { IncidentsClient, type IncidentRow } from "./IncidentsClient";
 
 const PRIORITY_ORDER = { Emergencia: 0, Alta: 1, Media: 2, Baja: 3 };
 
-export default async function IncidenciasPage() {
+export default async function IncidenciasPage({ searchParams }: { searchParams: Promise<{ denied?: string | string[] }> }) {
   const { role } = await requireSession();
+  // Set by the proxy when a technician opened an administrator page.
+  const denied = role === 'technician' && (await searchParams).denied === '1';
 
   const [allIncidents, rooms, technicians, tenants, dict, locale] = await Promise.all([
     getIncidents(),
@@ -66,6 +68,13 @@ export default async function IncidenciasPage() {
         subtitle={t.subtitle.replace("{open}", String(open)).replace("{inProcess}", String(inProcess)).replace("{resolved}", String(resolved))}
       />
       <main className="flex-1 overflow-y-auto p-6 bg-background">
+        {denied && (
+          <div role="status" className="mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 flex items-center gap-2">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" aria-hidden="true" />
+            <p className="text-xs font-medium text-amber-900">{t.roleDenied}</p>
+          </div>
+        )}
+
         {/* Role notice for technician */}
         {role === 'technician' && (
           <div className="mb-4 px-3 py-2 rounded-lg bg-violet-50 border border-violet-200 flex items-center gap-2">
