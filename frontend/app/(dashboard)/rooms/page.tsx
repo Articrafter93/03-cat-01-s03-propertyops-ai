@@ -6,17 +6,17 @@ import { getRooms, getProperties, getTenants } from "@/lib/data";
 import { Home, User, DollarSign, Building2 } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { fmtCurrency } from "@/lib/i18n/format";
+import { occupancySnapshot } from "@/lib/seed";
 
 export default async function HabitacionesPage() {
   const [rooms, properties, tenants, dict, locale] = await Promise.all([getRooms(), getProperties(), getTenants(), getDictionary(), getLocale()]);
   const t = dict.rooms;
   const tenantMap = Object.fromEntries(tenants.map((t) => [t.id, t]));
-  const available = rooms.filter((r) => r.status === "Available").length;
-  const occupied = rooms.filter((r) => r.status === "Occupied").length;
+  const { total, occupied, available, maintenance } = occupancySnapshot(rooms);
 
   return (
     <>
-      <TopBar title={t.title} subtitle={t.subtitle.replace("{total}", String(rooms.length)).replace("{occupied}", String(occupied)).replace("{available}", String(available))} />
+      <TopBar title={t.title} subtitle={t.subtitle.replace("{total}", String(total)).replace("{occupied}", String(occupied)).replace("{available}", String(available)).replace("{maintenance}", String(maintenance))} />
       <main className="flex-1 overflow-y-auto p-6 bg-background">
         {properties.length === 0 && (
             <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -66,7 +66,7 @@ export default async function HabitacionesPage() {
                           </div>
                           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                             <User className="w-3 h-3" />
-                            <span>{tenant ? tenant.full_name : t.available}</span>
+                            <span>{tenant ? tenant.full_name : room.status === "Maintenance" ? dict.statuses.Maintenance : t.available}</span>
                           </div>
                         </div>
                       </Card>

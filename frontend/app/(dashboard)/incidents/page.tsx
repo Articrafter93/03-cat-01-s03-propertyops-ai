@@ -1,7 +1,7 @@
 import { TopBar } from "@/components/layout/TopBar";
 import { getIncidents, getRooms, getTechnicians, getTenants } from "@/lib/data";
 import { requireSession } from "@/lib/auth";
-import { DEMO_TECNICO_ID } from "@/lib/roles";
+import { DEMO_TECHNICIAN_ID } from "@/lib/roles";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { fmtRelativeTime } from "@/lib/i18n/format";
 import { enIncidentDescription } from "@/lib/i18n/seed-en";
@@ -10,8 +10,10 @@ import { IncidentsClient, type IncidentRow } from "./IncidentsClient";
 
 const PRIORITY_ORDER = { Emergencia: 0, Alta: 1, Media: 2, Baja: 3 };
 
-export default async function IncidenciasPage() {
+export default async function IncidenciasPage({ searchParams }: { searchParams: Promise<{ denied?: string | string[] }> }) {
   const { role } = await requireSession();
+  // Set by the proxy when a technician opened an administrator page.
+  const denied = role === 'technician' && (await searchParams).denied === '1';
 
   const [allIncidents, rooms, technicians, tenants, dict, locale] = await Promise.all([
     getIncidents(),
@@ -24,8 +26,8 @@ export default async function IncidenciasPage() {
   const t = dict.incidents;
 
   // Technician only sees incidents assigned to them
-  const incidents = role === 'tecnico'
-    ? allIncidents.filter((i) => i.technician_id === DEMO_TECNICO_ID)
+  const incidents = role === 'technician'
+    ? allIncidents.filter((i) => i.technician_id === DEMO_TECHNICIAN_ID)
     : allIncidents;
 
   const roomMap = Object.fromEntries(rooms.map((r) => [r.id, r]));
@@ -62,12 +64,19 @@ export default async function IncidenciasPage() {
   return (
     <>
       <TopBar
-        title={role === 'tecnico' ? t.titleTecnico : t.titleAdmin}
+        title={role === 'technician' ? t.titleTechnician : t.titleAdmin}
         subtitle={t.subtitle.replace("{open}", String(open)).replace("{inProcess}", String(inProcess)).replace("{resolved}", String(resolved))}
       />
       <main className="flex-1 overflow-y-auto p-6 bg-background">
+        {denied && (
+          <div role="status" className="mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 flex items-center gap-2">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" aria-hidden="true" />
+            <p className="text-xs font-medium text-amber-900">{t.roleDenied}</p>
+          </div>
+        )}
+
         {/* Role notice for technician */}
-        {role === 'tecnico' && (
+        {role === 'technician' && (
           <div className="mb-4 px-3 py-2 rounded-lg bg-violet-50 border border-violet-200 flex items-center gap-2">
             <AlertTriangle className="w-3.5 h-3.5 text-violet-600 shrink-0" />
             <p className="text-xs text-violet-700">

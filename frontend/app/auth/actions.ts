@@ -15,7 +15,7 @@ export async function signIn(
   if (err) return err
 
   // Redirect by role so the URL matches the landing view (no double-redirect via proxy)
-  redirect(getRole(email) === 'tecnico' ? '/incidents' : '/dashboard')
+  redirect(getRole(email) === 'technician' ? '/incidents' : '/dashboard')
 }
 
 export async function signOut() {

@@ -3,22 +3,35 @@
 import { useState } from "react";
 import { ScoreBadge } from "@/components/ui/ScoreBadge";
 import { Separator } from "@/components/ui/separator";
-import { Mail, Phone, Check, X, Briefcase, TrendingUp } from "lucide-react";
+import { Mail, Phone, Check, X, Briefcase, TrendingUp, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDict } from "@/lib/i18n/client";
 import { fmtRelativeTime } from "@/lib/i18n/format";
 import type { Lead } from "@/lib/types";
 import type { Locale } from "@/lib/i18n/config";
 
-const KANBAN_COLUMNS: { key: "new" | "review" | "approved" | "contract"; labelKey: "colNew" | "colReview" | "colApproved" | "colContract"; color: string }[] = [
+// Rejected leads get their own column, so a rejection (from the seed or from a click) never makes a
+// card vanish from the board.
+const KANBAN_COLUMNS: { key: "new" | "review" | "approved" | "contract" | "rejected"; labelKey: "colNew" | "colReview" | "colApproved" | "colContract" | "decisionRejected"; color: string }[] = [
   { key: "new", labelKey: "colNew", color: "#f59e0b" },
   { key: "review", labelKey: "colReview", color: "#3b82f6" },
   { key: "approved", labelKey: "colApproved", color: "#10b981" },
   { key: "contract", labelKey: "colContract", color: "#1a7070" },
+  { key: "rejected", labelKey: "decisionRejected", color: "#dc2626" },
 ];
 
 type Decision = "approved" | "rejected" | null;
 type Bucket = "new" | "review" | "approved" | "contract" | "rejected";
+/** What a card shows: a decision taken here, one already in the seed, or nothing yet. */
+type CardState = Decision | "contract";
+
+/** Decisions the seed already records; a card that has one shows it and offers no buttons. */
+function seedState(lead: Lead): CardState {
+  if (lead.status === "Auto-Aprobado") return "approved";
+  if (lead.status === "Contrato Enviado") return "contract";
+  if (lead.status === "Rechazado") return "rejected";
+  return null;
+}
 
 function bucketFor(lead: Lead, decision: Decision): Bucket {
   if (decision === "approved") return "approved";
@@ -43,22 +56,24 @@ export function OnboardingBoard({ leads, locale }: { leads: Lead[]; locale: Loca
   const approvedCount = buckets.approved.length + buckets.contract.length;
   const underReviewCount = buckets.new.length + buckets.review.length;
   const rejectedCount = buckets.rejected.length;
+  // Spanish needs the singular for 1 ("1 rechazado"); English keys may hold the same text twice.
+  const count = (n: number, one: string, many: string) => (n === 1 ? one : many).replace("{n}", String(n));
 
   return (
     <>
       {/* Stats row (reflects manual decisions live) */}
-      <div className="flex items-center gap-4 mb-6 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">{t.statsTotal.replace("{n}", String(allLeads))}</span>
-        <span>·</span>
-        <span className="text-green-700">{t.statsApproved.replace("{n}", String(approvedCount))}</span>
-        <span>·</span>
-        <span className="text-amber-700">{t.statsUnderReview.replace("{n}", String(underReviewCount))}</span>
-        <span>·</span>
-        <span className="text-red-700">{t.statsRejected.replace("{n}", String(rejectedCount))}</span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-6 text-sm text-muted-foreground">
+        {/* Each separator travels with the item after it: a wrapped line never ends on a dangling dot and starts with it, like a bullet. */}
+        <span className="font-medium text-foreground">{count(allLeads, t.statsTotalSingular, t.statsTotal)}</span>
+        <span className="text-green-700"><span aria-hidden="true" className="mr-4 text-muted-foreground">·</span>{count(approvedCount, t.statsApprovedSingular, t.statsApproved)}</span>
+        <span className="text-amber-700"><span aria-hidden="true" className="mr-4 text-muted-foreground">·</span>{count(underReviewCount, t.statsUnderReviewSingular, t.statsUnderReview)}</span>
+        <span className="text-red-700"><span aria-hidden="true" className="mr-4 text-muted-foreground">·</span>{count(rejectedCount, t.statsRejectedSingular, t.statsRejected)}</span>
       </div>
 
       {/* Kanban */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 h-full">
+      {/* items-start: each column is as tall as its cards; with h-full the two rows of the 2-column
+          layout were stretched to the viewport and left a large gap between them. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-4 items-start">
         {KANBAN_COLUMNS.map((col) => {
           const colLeads = buckets[col.key];
           return (
@@ -79,7 +94,7 @@ export function OnboardingBoard({ leads, locale }: { leads: Lead[]; locale: Loca
                     key={lead.id}
                     lead={lead}
                     locale={locale}
-                    decision={decisions[lead.id] ?? null}
+                    state={decisions[lead.id] ?? seedState(lead)}
                     onApprove={() => setDecisions((d) => ({ ...d, [lead.id]: "approved" }))}
                     onReject={() => setDecisions((d) => ({ ...d, [lead.id]: "rejected" }))}
                   />
@@ -96,20 +111,27 @@ export function OnboardingBoard({ leads, locale }: { leads: Lead[]; locale: Loca
 function LeadCard({
   lead,
   locale,
-  decision,
+  state,
   onApprove,
   onReject,
 }: {
   lead: Lead;
   locale: Locale;
-  decision: Decision;
+  state: CardState;
   onApprove: () => void;
   onReject: () => void;
 }) {
   const dict = useDict();
   const t = dict.onboarding;
   const employment = dict.seedContent.employment;
-  const isDecided = decision !== null;
+  const pill =
+    state === "approved"
+      ? { classes: "bg-green-50 text-green-700 border-green-200", Icon: Check, label: t.decisionApproved }
+      : state === "contract"
+        ? { classes: "bg-teal-50 text-teal-700 border-teal-200", Icon: Send, label: t.decisionContract }
+        : state === "rejected"
+          ? { classes: "bg-red-50 text-red-700 border-red-200", Icon: X, label: t.decisionRejected }
+          : null;
 
   return (
     <div className="bg-white rounded-lg border border-border p-4 space-y-3 hover:shadow-sm transition-shadow">
@@ -139,17 +161,10 @@ function LeadCard({
         </div>
       </div>
       <Separator />
-      {isDecided ? (
-        <div
-          className={cn(
-            "flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded-md border",
-            decision === "approved"
-              ? "bg-green-50 text-green-700 border-green-200"
-              : "bg-red-50 text-red-700 border-red-200"
-          )}
-        >
-          {decision === "approved" ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
-          {decision === "approved" ? t.decisionApproved : t.decisionRejected}
+      {pill ? (
+        <div className={cn("flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded-md border", pill.classes)}>
+          <pill.Icon className="w-3 h-3" />
+          {pill.label}
         </div>
       ) : (
         <div className="flex items-center gap-2">

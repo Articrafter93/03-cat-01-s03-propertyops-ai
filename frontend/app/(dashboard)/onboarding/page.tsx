@@ -7,13 +7,11 @@ export default async function OnboardingPage() {
   const [leads, dict, locale] = await Promise.all([getLeads(), getDictionary(), getLocale()]);
   const t = dict.onboarding;
 
-  const allLeads = leads.length;
-  const approved = leads.filter((l) => l.status === "Auto-Aprobado" || l.status === "Contrato Enviado").length;
-  const rejected = leads.filter((l) => l.status === "Rechazado").length;
-
+  // Only the total here: the approved / rejected counts live in the board's stats row, which
+  // also reflects the decisions taken on the page, so the header cannot fall behind it.
   return (
     <>
-      <TopBar title={t.title} subtitle={t.subtitle.replace("{total}", String(allLeads)).replace("{approved}", String(approved)).replace("{rejected}", String(rejected))} />
+      <TopBar title={t.title} subtitle={t.subtitle.replace("{total}", String(leads.length))} />
       <main className="flex-1 overflow-y-auto p-6 bg-background">
         <OnboardingBoard leads={leads} locale={locale} />
       </main>

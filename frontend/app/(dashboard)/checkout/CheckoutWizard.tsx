@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { ScoreBadge } from "@/components/ui/ScoreBadge";
 import { Separator } from "@/components/ui/separator";
-import { Check, LogOut, FileText, Camera, CreditCard, PartyPopper } from "lucide-react";
+import { Check, LogOut, FileText, Camera, CreditCard, PartyPopper, AlertTriangle, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDict } from "@/lib/i18n/client";
 
@@ -12,13 +14,22 @@ interface Charge {
   amountFormatted: string;
 }
 
+interface MoveOutInspection {
+  id: string;
+  score: number;
+  findings: string[];
+}
+
 interface CheckoutWizardProps {
   tenantName: string;
   roomLabel: string;
   noticeDateFormatted: string;
+  /** The tenant's move-out inspection from the seed, or null when none is on file. */
+  inspection: MoveOutInspection | null;
   charges: Charge[];
   depositFormatted: string;
   totalChargesFormatted: string;
+  /** Absolute amount; balancePositive says whether it is a refund or a balance due. */
   balanceFormatted: string;
   balancePositive: boolean;
 }
@@ -29,6 +40,7 @@ export function CheckoutWizard({
   tenantName,
   roomLabel,
   noticeDateFormatted,
+  inspection,
   charges,
   depositFormatted,
   totalChargesFormatted,
@@ -43,6 +55,7 @@ export function CheckoutWizard({
   const [completed, setCompleted] = useState(false);
 
   const stepLabels = [t.step1, t.step2, t.step3, t.step4];
+  const balanceLabel = balancePositive ? t.tenantRefund : t.balanceDue;
 
   function goTo(target: number) {
     if (target > maxReached) return;
@@ -108,7 +121,34 @@ export function CheckoutWizard({
         <div>
           <h3 className="text-sm font-semibold text-foreground mb-1">{t.step2Title}</h3>
           <p className="text-xs text-muted-foreground mb-4">{tenantName} · {roomLabel}</p>
-          <p className="text-sm text-foreground mb-6">{t.step2Body}</p>
+          <p className="text-sm text-foreground mb-4">{t.step2Body}</p>
+          {inspection ? (
+            <div className="rounded-lg border border-border p-4 mb-6 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-muted-foreground">{t.inspectionScore}</span>
+                <ScoreBadge score={inspection.score} />
+              </div>
+              {inspection.findings.length > 0 && (
+                <ul className="space-y-1.5">
+                  {inspection.findings.map((finding) => (
+                    <li key={finding} className="flex items-start gap-2 text-sm text-foreground">
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                      {finding}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link
+                href={`/inspections/${inspection.id}`}
+                className="inline-flex items-center gap-1 rounded-sm text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {t.viewInspection.replace("{id}", inspection.id)}
+                <ArrowRight className="w-3 h-3" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground mb-6">{t.noInspection}</p>
+          )}
           <button
             type="button"
             onClick={advance}
@@ -131,6 +171,9 @@ export function CheckoutWizard({
               <span className="text-right">{t.colAmount}</span>
               <span className="text-right">{t.colStatus}</span>
             </div>
+            {charges.length === 0 && (
+              <p className="px-4 py-3 text-sm text-muted-foreground border-t border-border">{t.noCharges}</p>
+            )}
             {charges.map((c, i) => (
               <div key={i} className="px-4 py-3 grid grid-cols-3 text-sm border-t border-border">
                 <span className="text-foreground">{c.concept}</span>
@@ -153,7 +196,7 @@ export function CheckoutWizard({
             </div>
             <Separator />
             <div className="flex justify-between">
-              <span className="font-semibold text-foreground">{t.tenantRefund}</span>
+              <span className="font-semibold text-foreground">{balanceLabel}</span>
               <span className={cn("font-bold text-base", balancePositive ? "text-green-700" : "text-red-700")}>
                 {balanceFormatted}
               </span>
@@ -191,7 +234,7 @@ export function CheckoutWizard({
           <p className="text-xs text-muted-foreground mb-4">{tenantName} · {roomLabel}</p>
           <p className="text-sm text-foreground mb-4">{t.step4Body}</p>
           <div className="flex justify-between text-sm mb-6 p-3 rounded-lg bg-muted/40">
-            <span className="font-semibold text-foreground">{t.tenantRefund}</span>
+            <span className="font-semibold text-foreground">{balanceLabel}</span>
             <span className={cn("font-bold text-base", balancePositive ? "text-green-700" : "text-red-700")}>
               {balanceFormatted}
             </span>
@@ -213,7 +256,7 @@ export function CheckoutWizard({
             <PartyPopper className="w-6 h-6 text-green-600" />
           </div>
           <p className="text-sm font-semibold text-foreground mb-1">{t.checkoutCompleted}</p>
-          <p className="text-xs text-muted-foreground">{t.checkoutCompletedBody}</p>
+          <p className="text-xs text-muted-foreground">{balancePositive ? t.checkoutCompletedBody : t.checkoutCompletedBodyDue}</p>
         </div>
       )}
 

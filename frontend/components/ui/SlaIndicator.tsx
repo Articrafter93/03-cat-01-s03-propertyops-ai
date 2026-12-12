@@ -17,21 +17,26 @@ export function SlaIndicator({ incident, showLabel = true }: SlaIndicatorProps) 
   const days = Math.floor(hours / 24);
 
   const config = {
-    ok: { dot: "bg-green-500", text: "text-green-700" },
-    warning: { dot: "bg-amber-500", text: "text-amber-700" },
-    critical: { dot: "bg-red-500 sla-pulse", text: "text-red-700" },
+    ok: { dot: "bg-green-500", text: "text-green-700", label: dict.sla.onTime },
+    warning: { dot: "bg-amber-500", text: "text-amber-700", label: dict.sla.dueSoon },
+    critical: { dot: "bg-red-500 sla-pulse", text: "text-red-700", label: dict.sla.overdue },
   }[sla];
 
   const elapsed = days > 0 ? `${days}d ${Math.floor(hours % 24)}h` : `${Math.floor(hours)}h`;
   const isResolved = incident.status === "Resuelta" || incident.status === "Cerrada";
+  // The dot's colour is not the only cue (WCAG 1.4.1): the status is in the tooltip and is read out
+  // by screen readers, and an open incident shows it in words next to the elapsed time.
+  const status = isResolved ? dict.sla.resolved : config.label;
 
   return (
-    <div className="flex items-center gap-1.5">
-      <span className={cn("w-2 h-2 rounded-full shrink-0", config.dot)} />
-      {showLabel && (
+    <div className="flex items-center gap-1.5" title={status}>
+      <span className={cn("w-2 h-2 rounded-full shrink-0", config.dot)} aria-hidden="true" />
+      {showLabel ? (
         <span className={cn("text-xs font-medium", config.text)}>
-          {isResolved ? dict.sla.resolved : elapsed}
+          {isResolved ? status : `${status} · ${elapsed}`}
         </span>
+      ) : (
+        <span className="sr-only">{status}</span>
       )}
     </div>
   );

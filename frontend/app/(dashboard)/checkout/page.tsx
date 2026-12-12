@@ -1,10 +1,11 @@
 import { TopBar } from "@/components/layout/TopBar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Card } from "@/components/ui/card";
-import { tenants, getRoom, getContract } from "@/lib/seed";
+import { tenants, inspections, getRoom, getContract } from "@/lib/seed";
 import { LogOut } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { fmtCurrency, fmtDate } from "@/lib/i18n/format";
+import { enBillableItem, enInspectionFindings } from "@/lib/i18n/seed-en";
 import { CheckoutWizard } from "./CheckoutWizard";
 
 export default async function CheckoutPage() {
@@ -15,18 +16,24 @@ export default async function CheckoutPage() {
   const tenant = checkoutTenants[0];
   const room = tenant ? getRoom(tenant.room_id) : null;
   const contract = tenant ? getContract(tenant.id) : null;
+  // The settlement is built from the seed: the deposit from the lease, the charges from the
+  // billable items of the tenant's move-out inspection. Nothing here is a fixed amount.
+  const moveOut = tenant ? inspections.find((i) => i.tenant_id === tenant.id && i.type === "Check-out") ?? null : null;
 
   const roomTypeLabel = room ? dict.seedContent.roomType[room.type] ?? room.type : "";
   const roomLabel = `${t.roomPrefix} ${room?.number ?? ""} · ${roomTypeLabel}`;
 
-  const charges = [
-    { concept: t.charge1, amountFormatted: fmtCurrency(180, locale) },
-    { concept: t.charge2, amountFormatted: fmtCurrency(50, locale) },
-    { concept: t.charge3, amountFormatted: fmtCurrency(50, locale) },
-  ];
-  const totalCharges = 180 + 50 + 50;
+  const charges = (moveOut?.billable_items ?? []).map((item, i) => {
+    const concept = enBillableItem(moveOut!, i, item.item, locale);
+    return {
+      concept: item.qty > 1 ? `${concept} ${t.qtyUnits.replace("{n}", String(item.qty))}` : concept,
+      amountFormatted: fmtCurrency(item.total, locale),
+    };
+  });
+  const totalCharges = (moveOut?.billable_items ?? []).reduce((sum, item) => sum + item.total, 0);
   const deposit = contract?.deposit ?? 0;
   const balance = deposit - totalCharges;
+  const endDateFormatted = contract ? fmtDate(contract.end_date, locale) : dict.common.none;
 
   return (
     <>
@@ -48,6 +55,7 @@ export default async function CheckoutPage() {
               <div className="space-y-3">
                 {checkoutTenants.map((ct) => {
                   const r = getRoom(ct.room_id);
+                  const ctContract = getContract(ct.id);
                   return (
                     <Card key={ct.id} className="p-4 shadow-none border-2 border-primary/30 bg-accent/30">
                       <div className="flex items-center gap-3 mb-2">
@@ -61,7 +69,9 @@ export default async function CheckoutPage() {
                       </div>
                       <div className="flex items-center justify-between">
                         <StatusBadge status="Checkout" />
-                        <span className="text-xs text-muted-foreground">{t.checkoutDate.replace("{date}", fmtDate("2026-04-30", locale))}</span>
+                        {ctContract && (
+                          <span className="text-xs text-muted-foreground">{t.checkoutDate.replace("{date}", fmtDate(ctContract.end_date, locale))}</span>
+                        )}
                       </div>
                     </Card>
                   );
@@ -75,11 +85,12 @@ export default async function CheckoutPage() {
                 <CheckoutWizard
                   tenantName={tenant?.full_name ?? ""}
                   roomLabel={roomLabel}
-                  noticeDateFormatted={fmtDate("2026-04-30", locale)}
+                  noticeDateFormatted={endDateFormatted}
+                  inspection={moveOut ? { id: moveOut.id, score: moveOut.ai_score, findings: enInspectionFindings(moveOut, locale) } : null}
                   charges={charges}
                   depositFormatted={fmtCurrency(deposit, locale)}
                   totalChargesFormatted={fmtCurrency(totalCharges, locale)}
-                  balanceFormatted={fmtCurrency(balance, locale)}
+                  balanceFormatted={fmtCurrency(Math.abs(balance), locale)}
                   balancePositive={balance >= 0}
                 />
               </Card>

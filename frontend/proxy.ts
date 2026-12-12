@@ -17,6 +17,9 @@ export function proxy(request: NextRequest) {
   if (!session && !isLoginPage && !isAuthRoute && !isPublicPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
+    // The login page says why the visitor landed there: a protected page needs a session, or the
+    // session ended (a redeploy rotates the signing key). The home page just opens the login.
+    url.search = pathname === '/' ? '' : cookieValue ? '?reason=expired' : '?reason=signin'
     const response = NextResponse.redirect(url)
     // A cookie that does not resolve to a session is dropped instead of being sent on every request.
     if (cookieValue) response.cookies.delete(SESSION_COOKIE)
@@ -25,7 +28,8 @@ export function proxy(request: NextRequest) {
 
   if (session && isLoginPage) {
     const url = request.nextUrl.clone()
-    url.pathname = session.role === 'tecnico' ? '/incidents' : '/dashboard'
+    url.pathname = session.role === 'technician' ? '/incidents' : '/dashboard'
+    url.search = ''
     return NextResponse.redirect(url)
   }
 
@@ -33,6 +37,9 @@ export function proxy(request: NextRequest) {
     if (!isPathAllowed(session.role, pathname)) {
       const url = request.nextUrl.clone()
       url.pathname = '/incidents'
+      // The incidents page tells the technician that the page they asked for is for administrators,
+      // instead of moving them without a word. The home page is just their starting point: no notice.
+      url.search = pathname === '/' ? '' : '?denied=1'
       return NextResponse.redirect(url)
     }
   }

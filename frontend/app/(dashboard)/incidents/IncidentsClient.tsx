@@ -51,6 +51,7 @@ export function IncidentsClient({ rows }: { rows: IncidentRow[] }) {
         <button
           type="button"
           onClick={() => setPriorityFilter(null)}
+          aria-pressed={priorityFilter === null}
           className={cn(
             "px-2.5 py-1 rounded-full border text-xs font-medium transition-colors",
             priorityFilter === null
@@ -65,6 +66,7 @@ export function IncidentsClient({ rows }: { rows: IncidentRow[] }) {
             key={p}
             type="button"
             onClick={() => setPriorityFilter(p)}
+            aria-pressed={priorityFilter === p}
             className={cn(
               "px-2.5 py-1 rounded-full border text-xs font-medium transition-colors",
               priorityFilter === p
@@ -104,7 +106,6 @@ export function IncidentsClient({ rows }: { rows: IncidentRow[] }) {
                   <Fragment key={row.incident.id}>
                     <TableRow
                       onClick={() => setExpandedId(isExpanded ? null : row.incident.id)}
-                      aria-expanded={isExpanded}
                       className="hover:bg-muted/20 cursor-pointer"
                     >
                       <TableCell>
@@ -133,15 +134,28 @@ export function IncidentsClient({ rows }: { rows: IncidentRow[] }) {
                       <TableCell>
                         <div className="flex items-center gap-1.5">
                           <SlaIndicator incident={row.incident} showLabel />
-                          <span className="text-xs text-muted-foreground hidden xl:inline">{row.createdRelative}</span>
+                          <span className="text-xs text-muted-foreground hidden 2xl:inline">{row.createdRelative}</span>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", isExpanded && "rotate-180")} />
+                        {/* The whole row toggles on click; this button is the keyboard and screen-reader way in. */}
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          aria-controls={`incident-details-${row.incident.id}`}
+                          aria-label={t.toggleDetails.replace("{id}", row.incident.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedId(isExpanded ? null : row.incident.id);
+                          }}
+                          className="p-1 rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", isExpanded && "rotate-180")} aria-hidden="true" />
+                        </button>
                       </TableCell>
                     </TableRow>
                     {isExpanded && (
-                      <TableRow className="bg-muted/10 hover:bg-muted/10">
+                      <TableRow id={`incident-details-${row.incident.id}`} className="bg-muted/10 hover:bg-muted/10">
                         <TableCell colSpan={9} className="whitespace-normal py-3">
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                             <div className="sm:col-span-3">

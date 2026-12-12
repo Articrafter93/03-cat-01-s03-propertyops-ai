@@ -61,7 +61,9 @@
   --secondary: #f1f5f9;
   --secondary-foreground: #374151;
   --muted: #f1f5f9;
-  --muted-foreground: #6b7280;
+  /* Darker than gray-500 so secondary text stays above WCAG AA (4.5:1) on every light surface it sits
+     on: white, the page background, muted chips (#f1f5f9) and accent rows (#e6f4f4). */
+  --muted-foreground: #5f6673;
   --accent: #e6f4f4;
   --accent-foreground: #0d2e2e;
   --destructive: #dc2626;
@@ -103,4 +105,17 @@
 }
 .sla-pulse {
   animation: pulse-sla 1.8s ease-in-out infinite;
+}
+
+/* Visitors who ask the OS for less motion get none: no pulsing SLA dots, skeletons or spinners, and
+   transitions that end at once. The colours still carry the state. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

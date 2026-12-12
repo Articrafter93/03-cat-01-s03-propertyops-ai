@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Building2, ShieldCheck, Info, ArrowLeft } from "lucide-react";
 import { getDictionary } from "@/lib/i18n/server";
+import { getSession } from "@/lib/auth";
 
 export async function generateMetadata() {
   const dict = await getDictionary();
@@ -11,8 +12,11 @@ export async function generateMetadata() {
 }
 
 export default async function PrivacidadPage() {
-  const dict = await getDictionary();
+  const [dict, session] = await Promise.all([getDictionary(), getSession()]);
   const t = dict.privacy;
+  // The page is public: a visitor goes back to the sign-in page, a signed-in user (who came from the
+  // sidebar) goes back to their own panel instead of being offered the login.
+  const back = !session ? "/login" : session.role === "technician" ? "/incidents" : "/dashboard";
 
   return (
     <div className="min-h-screen bg-background">
@@ -26,11 +30,11 @@ export default async function PrivacidadPage() {
             <span className="text-sm font-bold text-foreground">PropertyOps AI</span>
           </div>
           <Link
-            href="/login"
+            href={back}
             className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            {t.backToLogin}
+            {session ? t.backToPanel : t.backToLogin}
           </Link>
         </div>
       </header>
@@ -121,7 +125,7 @@ export default async function PrivacidadPage() {
         <div className="pt-4 border-t border-border">
           <p className="text-[11px] text-muted-foreground text-center">
             {t.footerText}{" "}
-            <Link href="/login" className="underline hover:text-foreground">{t.footerLink}</Link>
+            <Link href={back} className="underline hover:text-foreground">{session ? t.backToPanel : t.footerLink}</Link>
           </p>
         </div>
       </main>

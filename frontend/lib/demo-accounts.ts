@@ -4,7 +4,6 @@ export interface DemoAccount {
   password: string
   label: string
   sublabel: string
-  destination: string
   color: string
 }
 
@@ -14,15 +13,13 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     password: 'Demo1234!',
     label: 'Administrator',
     sublabel: 'Full dashboard access',
-    destination: '/dashboard',
     color: '#1a7070',
   },
   {
-    email: 'tecnico@propertyops.demo',
+    email: 'technician@propertyops.demo',
     password: 'Demo1234!',
     label: 'Maintenance Technician',
     sublabel: 'Scoped to incidents',
-    destination: '/incidents',
     color: '#7c3aed',
   },
 ]

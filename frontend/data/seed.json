@@ -3,7 +3,7 @@
     {
       "id": "PROP-001",
       "name": "Edificio Colón",
-      "address": "Calle Colón 24, 3ª planta",
+      "address": "Calle Ejemplo 24",
       "city": "Madrid",
       "total_units": 5,
       "status": "Active",
@@ -12,7 +12,7 @@
     {
       "id": "PROP-002",
       "name": "Apartamentos Sol",
-      "address": "Carrer de Pelai 12, 2ª planta",
+      "address": "Carrer Exemple 12",
       "city": "Barcelona",
       "total_units": 3,
       "status": "Active",
@@ -30,26 +30,27 @@
     { "id": "ROOM-203", "property_id": "PROP-002", "number": "203", "type": "Suite", "price": 1350, "status": "Occupied", "tenant_id": "TENANT-006" }
   ],
   "tenants": [
-    { "id": "TENANT-001", "full_name": "Carmen Ruiz Martínez", "email": "carmen.ruiz@gmail.com", "phone": "+34 612 345 678", "dni": "45678901A", "room_id": "ROOM-101", "status": "Active", "move_in_date": "2026-01-15" },
-    { "id": "TENANT-002", "full_name": "Alejandro Vega Soto", "email": "a.vega@outlook.com", "phone": "+34 623 456 789", "dni": "56789012B", "room_id": "ROOM-102", "status": "Active", "move_in_date": "2026-02-01" },
-    { "id": "TENANT-003", "full_name": "Sofía Martínez López", "email": "sofia.m@gmail.com", "phone": "+34 634 567 890", "dni": "67890123C", "room_id": "ROOM-103", "status": "Active", "move_in_date": "2025-12-01" },
-    { "id": "TENANT-004", "full_name": "Miguel Torres Pérez", "email": "m.torres@hotmail.com", "phone": "+34 645 678 901", "dni": "78901234D", "room_id": "ROOM-104", "status": "Active", "move_in_date": "2026-03-01" },
-    { "id": "TENANT-005", "full_name": "Ana García Fernández", "email": "ana.garcia@gmail.com", "phone": "+34 656 789 012", "dni": "89012345E", "room_id": "ROOM-201", "status": "Active", "move_in_date": "2026-01-20" },
-    { "id": "TENANT-006", "full_name": "Roberto Molina Díaz", "email": "r.molina@gmail.com", "phone": "+34 667 890 123", "dni": "90123456F", "room_id": "ROOM-203", "status": "Checkout", "move_in_date": "2025-10-01" }
+    { "id": "TENANT-001", "full_name": "Carmen Ruiz Martínez", "email": "carmen.ruiz@example.com", "phone": "+44 7700 900101", "dni": "DEMO-ID-001", "room_id": "ROOM-101", "status": "Active", "move_in_date": "2026-01-15" },
+    { "id": "TENANT-002", "full_name": "Alejandro Vega Soto", "email": "a.vega@example.com", "phone": "+44 7700 900102", "dni": "DEMO-ID-002", "room_id": "ROOM-102", "status": "Active", "move_in_date": "2026-02-01" },
+    { "id": "TENANT-003", "full_name": "Sofía Martínez López", "email": "sofia.m@example.com", "phone": "+44 7700 900103", "dni": "DEMO-ID-003", "room_id": "ROOM-103", "status": "Active", "move_in_date": "2025-12-01" },
+    { "id": "TENANT-004", "full_name": "Miguel Torres Pérez", "email": "m.torres@example.com", "phone": "+44 7700 900104", "dni": "DEMO-ID-004", "room_id": "ROOM-104", "status": "Active", "move_in_date": "2026-03-01" },
+    { "id": "TENANT-005", "full_name": "Ana García Fernández", "email": "ana.garcia@example.com", "phone": "+44 7700 900105", "dni": "DEMO-ID-005", "room_id": "ROOM-201", "status": "Active", "move_in_date": "2026-01-20" },
+    { "id": "TENANT-006", "full_name": "Roberto Molina Díaz", "email": "r.molina@example.com", "phone": "+44 7700 900106", "dni": "DEMO-ID-006", "room_id": "ROOM-203", "status": "Checkout", "move_in_date": "2025-10-01" }
   ],
   "leads": [
-    { "id": "LEAD-001", "full_name": "Juan Pérez González", "email": "juan.perez@gmail.com", "phone": "+34 611 111 111", "employment": "Empleado", "monthly_income": 2800, "room_price": 750, "income_ratio": 3.7, "references": 2, "has_guarantor": true, "score": 85, "status": "Auto-Aprobado", "created_at": "2026-04-23T10:30:00Z" },
-    { "id": "LEAD-002", "full_name": "Laura Sánchez Ruiz", "email": "l.sanchez@gmail.com", "phone": "+34 622 222 222", "employment": "Autónoma", "monthly_income": 2100, "room_price": 950, "income_ratio": 2.2, "references": 1, "has_guarantor": false, "score": 52, "status": "Revisión Manual", "created_at": "2026-04-22T14:15:00Z" },
-    { "id": "LEAD-003", "full_name": "Carlos Bermejo Vila", "email": "c.bermejo@gmail.com", "phone": "+34 633 333 333", "employment": "Desempleado", "monthly_income": 900, "room_price": 750, "income_ratio": 1.2, "references": 0, "has_guarantor": false, "score": 15, "status": "Rechazado", "created_at": "2026-04-20T09:00:00Z" },
-    { "id": "LEAD-004", "full_name": "María Flores Campos", "email": "m.flores@gmail.com", "phone": "+34 644 444 444", "employment": "Empleada", "monthly_income": 2400, "room_price": 950, "income_ratio": 2.5, "references": 2, "has_guarantor": true, "score": 68, "status": "Revisión Manual", "created_at": "2026-04-24T16:45:00Z" },
-    { "id": "LEAD-005", "full_name": "Andrés Vidal Puig", "email": "a.vidal@gmail.com", "phone": "+34 655 555 555", "employment": "Empleado", "monthly_income": 3200, "room_price": 950, "income_ratio": 3.4, "references": 3, "has_guarantor": true, "score": 91, "status": "Contrato Enviado", "created_at": "2026-04-21T11:00:00Z" }
+    { "id": "LEAD-001", "full_name": "Juan Pérez González", "email": "juan.perez@example.com", "phone": "+44 7700 900201", "employment": "Empleado", "monthly_income": 2800, "room_price": 750, "income_ratio": 3.7, "references": 2, "has_guarantor": true, "score": 85, "status": "Auto-Aprobado", "created_at": "2026-04-23T10:30:00Z" },
+    { "id": "LEAD-002", "full_name": "Laura Sánchez Ruiz", "email": "l.sanchez@example.com", "phone": "+44 7700 900202", "employment": "Autónoma", "monthly_income": 2100, "room_price": 950, "income_ratio": 2.2, "references": 1, "has_guarantor": false, "score": 52, "status": "Revisión Manual", "created_at": "2026-04-22T14:15:00Z" },
+    { "id": "LEAD-003", "full_name": "Carlos Bermejo Vila", "email": "c.bermejo@example.com", "phone": "+44 7700 900203", "employment": "Desempleado", "monthly_income": 900, "room_price": 750, "income_ratio": 1.2, "references": 0, "has_guarantor": false, "score": 15, "status": "Rechazado", "created_at": "2026-04-20T09:00:00Z" },
+    { "id": "LEAD-004", "full_name": "María Flores Campos", "email": "m.flores@example.com", "phone": "+44 7700 900204", "employment": "Empleada", "monthly_income": 2400, "room_price": 950, "income_ratio": 2.5, "references": 2, "has_guarantor": true, "score": 68, "status": "Revisión Manual", "created_at": "2026-04-24T16:45:00Z" },
+    { "id": "LEAD-005", "full_name": "Andrés Vidal Puig", "email": "a.vidal@example.com", "phone": "+44 7700 900205", "employment": "Empleado", "monthly_income": 3200, "room_price": 950, "income_ratio": 3.4, "references": 3, "has_guarantor": true, "score": 91, "status": "Contrato Enviado", "created_at": "2026-04-21T11:00:00Z" }
   ],
   "contracts": [
     { "id": "CONT-001", "tenant_id": "TENANT-001", "room_id": "ROOM-101", "start_date": "2026-01-15", "end_date": "2027-01-14", "monthly_rent": 750, "deposit": 1500, "pdf_url": "#", "status": "Firmado" },
     { "id": "CONT-002", "tenant_id": "TENANT-002", "room_id": "ROOM-102", "start_date": "2026-02-01", "end_date": "2027-01-31", "monthly_rent": 950, "deposit": 1900, "pdf_url": "#", "status": "Firmado" },
     { "id": "CONT-003", "tenant_id": "TENANT-003", "room_id": "ROOM-103", "start_date": "2025-12-01", "end_date": "2026-11-30", "monthly_rent": 1200, "deposit": 2400, "pdf_url": "#", "status": "Firmado" },
     { "id": "CONT-004", "tenant_id": "TENANT-004", "room_id": "ROOM-104", "start_date": "2026-03-01", "end_date": "2027-02-28", "monthly_rent": 750, "deposit": 1500, "pdf_url": "#", "status": "Firmado" },
-    { "id": "CONT-005", "tenant_id": "TENANT-005", "room_id": "ROOM-201", "start_date": "2026-01-20", "end_date": "2027-01-19", "monthly_rent": 850, "deposit": 1700, "pdf_url": "#", "status": "Firmado" }
+    { "id": "CONT-005", "tenant_id": "TENANT-005", "room_id": "ROOM-201", "start_date": "2026-01-20", "end_date": "2027-01-19", "monthly_rent": 850, "deposit": 1700, "pdf_url": "#", "status": "Firmado" },
+    { "id": "CONT-006", "tenant_id": "TENANT-006", "room_id": "ROOM-203", "start_date": "2025-10-01", "end_date": "2026-04-30", "monthly_rent": 1350, "deposit": 2700, "pdf_url": "#", "status": "Firmado" }
   ],
   "payments": [
     { "id": "PAY-001", "tenant_id": "TENANT-001", "amount": 750, "date": "2026-04-05", "type": "Renta", "status": "Pagado" },
@@ -78,9 +79,9 @@
     { "id": "INSP-004", "room_id": "ROOM-102", "tenant_id": "TENANT-002", "type": "Check-in", "date": "2026-02-01", "ai_score": 88, "findings": [], "billable_items": [], "notes": "Habitación en buen estado. Mobiliario completo y funcional." }
   ],
   "technicians": [
-    { "id": "TEC-001", "name": "Carlos Mendoza", "specialty": "Fontanería", "phone": "+34 600 111 222", "email": "c.mendoza@servicios.com", "active": true, "rating": 4.8 },
-    { "id": "TEC-002", "name": "Jorge Herrero", "specialty": "Electricidad", "phone": "+34 600 333 444", "email": "j.herrero@servicios.com", "active": true, "rating": 4.6 },
-    { "id": "TEC-003", "name": "Pedro Sánchez", "specialty": "General", "phone": "+34 600 555 666", "email": "p.sanchez@servicios.com", "active": true, "rating": 4.5 }
+    { "id": "TEC-001", "name": "Carlos Mendoza", "specialty": "Fontanería", "phone": "+44 7700 900301", "email": "c.mendoza@example.com", "active": true, "rating": 4.8 },
+    { "id": "TEC-002", "name": "Jorge Herrero", "specialty": "Electricidad", "phone": "+44 7700 900302", "email": "j.herrero@example.com", "active": true, "rating": 4.6 },
+    { "id": "TEC-003", "name": "Tomás Larrabe", "specialty": "General", "phone": "+44 7700 900303", "email": "t.larrabe@example.com", "active": true, "rating": 4.5 }
   ],
   "kpi_history": [
     { "date": "2026-03-26", "occupancy_rate": 75, "revenue": 5500, "open_incidents": 4, "resolved": 2 },
@@ -111,8 +112,8 @@
     { "date": "2026-04-20", "occupancy_rate": 87.5, "revenue": 6240, "open_incidents": 4, "resolved": 12 },
     { "date": "2026-04-21", "occupancy_rate": 87.5, "revenue": 6240, "open_incidents": 3, "resolved": 13 },
     { "date": "2026-04-22", "occupancy_rate": 87.5, "revenue": 6240, "open_incidents": 3, "resolved": 13 },
-    { "date": "2026-04-23", "occupancy_rate": 87.5, "revenue": 6240, "open_incidents": 3, "resolved": 14 },
-    { "date": "2026-04-24", "occupancy_rate": 87.5, "revenue": 6240, "open_incidents": 3, "resolved": 14 }
+    { "date": "2026-04-23", "occupancy_rate": 75, "revenue": 6240, "open_incidents": 3, "resolved": 14 },
+    { "date": "2026-04-24", "occupancy_rate": 75, "revenue": 6240, "open_incidents": 3, "resolved": 14 }
   ],
   "revenue_by_property": [
     { "month": "Feb", "prop001": 3450, "prop002": 2200 },
@@ -136,7 +137,7 @@
     { "id": "ACT-003", "type": "inspection_completed", "message": "Inspección de salida INSP-002 completada — ROOM-203 (Score: 68)", "timestamp": "2026-04-22T16:15:00Z", "icon": "Camera" },
     { "id": "ACT-004", "type": "lead_approved", "message": "Lead LEAD-005 (Andrés Vidal) aprobado automáticamente — Score: 91", "timestamp": "2026-04-21T11:05:00Z", "icon": "UserCheck" },
     { "id": "ACT-005", "type": "payment_received", "message": "Renta abonada — Carmen Ruiz €750 (ROOM-101)", "timestamp": "2026-04-05T09:20:00Z", "icon": "Banknote" },
-    { "id": "ACT-006", "type": "incident_resolved", "message": "Incidencia INC-004 resuelta — Bombilla ROOM-104 (Pedro Sánchez)", "timestamp": "2026-04-23T15:30:00Z", "icon": "CheckCircle" },
+    { "id": "ACT-006", "type": "incident_resolved", "message": "Incidencia INC-004 resuelta — Bombilla ROOM-104 (Tomás Larrabe)", "timestamp": "2026-04-23T15:30:00Z", "icon": "CheckCircle" },
     { "id": "ACT-007", "type": "checkout_initiated", "message": "Proceso de salida iniciado — Roberto Molina (ROOM-203)", "timestamp": "2026-04-18T10:00:00Z", "icon": "LogOut" },
     { "id": "ACT-008", "type": "lead_received", "message": "Nuevo lead recibido — María Flores Campos (Score: 68)", "timestamp": "2026-04-24T16:45:00Z", "icon": "UserPlus" }
   ]

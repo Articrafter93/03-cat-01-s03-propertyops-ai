@@ -1,274 +1,274 @@
-# PropertyOps AI - Modelo de Datos (Diseño Conceptual)
-_16 entidades · Modelo operativo completo para gestión de habitaciones en alquiler_
+# PropertyOps AI - Data Model (Conceptual Design)
+_16 entities · Complete operational model for rooms-for-rent management_
 
-> **Estado.** Este es el **modelo de datos conceptual objetivo** (capa de datos de producción
-> propuesta = **PostgreSQL**). La demo construida implementa un **subconjunto** de estas entidades
-> como **datos estáticos** (`frontend/lib/types.ts` + `frontend/data/seed.json`), sin base de datos
-> viva. Los tipos listados abajo usan nomenclatura descriptiva (heredada del diseño original); en
-> una implementación PostgreSQL se mapearían a columnas (`text`, `numeric`, `timestamptz`,
-> `boolean`, relaciones por FK, etc.).
+> **Status.** This is the **target conceptual data model** (proposed production data layer
+> = **PostgreSQL**). The demo as built implements a **subset** of these entities
+> as **static data** (`frontend/lib/types.ts` + `frontend/data/seed.json`), with no live
+> database. The types listed below use descriptive naming (inherited from the original design); in
+> a PostgreSQL implementation they would map to columns (`text`, `numeric`, `timestamptz`,
+> `boolean`, FK relationships, etc.).
 
 ---
 
-## 1. Properties (Propiedades)
-| Campo | Tipo | Descripción |
+## 1. Properties
+| Field | Type | Description |
 | :--- | :--- | :--- |
-| `Property_ID` | Formula | PK autoincremental: PROP-XXX |
-| `Name` | Single line text | Nombre del edificio o vivienda |
-| `Address` | Single line text | Dirección completa |
-| `City` | Single line text | Ciudad |
-| `Total_Units` | Number | Número total de habitaciones/camas |
+| `Property_ID` | Formula | Auto-increment PK: PROP-XXX |
+| `Name` | Single line text | Name of the building or dwelling |
+| `Address` | Single line text | Full address |
+| `City` | Single line text | City |
+| `Total_Units` | Number | Total number of rooms/beds |
 | `Status` | Single select | Active / Maintenance / Closed |
-| `Manager_Email` | Email | Responsable operativo |
-| `Created_At` | Date | Fecha de alta en sistema |
+| `Manager_Email` | Email | Operations manager |
+| `Created_At` | Date | Date added to the system |
 
 ---
 
-## 2. Rooms (Habitaciones)
-| Campo | Tipo | Descripción |
+## 2. Rooms
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Room_ID` | Formula | PK: ROOM-XXX |
-| `Property_ID` | Link → Properties | FK a propiedad |
-| `Room_Number` | Single line text | Número de habitación (101, 202…) |
-| `Type` | Single select | Individual / Doble / Suite |
-| `Price` | Currency (EUR) | Renta mensual base |
+| `Property_ID` | Link → Properties | FK to property |
+| `Room_Number` | Single line text | Room number (101, 202…) |
+| `Type` | Single select | Single / Double (`Doble`) / Suite |
+| `Price` | Currency (EUR) | Base monthly rent |
 | `Status` | Single select | Available / Occupied / Cleaning / Maintenance |
-| `Floor` | Number | Planta del inmueble |
-| `Area_m2` | Number | Superficie en m² |
-| `Notes` | Long text | Observaciones internas |
+| `Floor` | Number | Floor of the building |
+| `Area_m2` | Number | Floor area in m² |
+| `Notes` | Long text | Internal notes |
 
 ---
 
-## 3. Beds/Units (Camas/Unidades)
-_Para propiedades HMO donde una habitación tiene múltiples camas comercializables_
+## 3. Beds/Units
+_For HMO properties where one room has multiple rentable beds_
 
-| Campo | Tipo | Descripción |
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Bed_ID` | Formula | PK: BED-XXX |
-| `Room_ID` | Link → Rooms | FK a habitación |
-| `Bed_Number` | Single line text | A, B, C… dentro de la habitación |
+| `Room_ID` | Link → Rooms | FK to room |
+| `Bed_Number` | Single line text | A, B, C… within the room |
 | `Status` | Single select | Available / Occupied / Maintenance |
-| `Current_Tenant_ID` | Link → Tenants | Inquilino actual (si aplica) |
-| `Price_Override` | Currency (EUR) | Precio propio (null = usa precio de Room) |
+| `Current_Tenant_ID` | Link → Tenants | Current tenant (if applicable) |
+| `Price_Override` | Currency (EUR) | Own price (null = uses the Room price) |
 
 ---
 
-## 4. Tenants (Inquilinos)
-| Campo | Tipo | Descripción |
+## 4. Tenants
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Tenant_ID` | Formula | PK: TENANT-XXX |
-| `Full_Name` | Single line text | Nombre completo |
-| `Email` | Email | Correo electrónico |
-| `Phone` | Phone | Número WhatsApp con prefijo internacional |
-| `ID_DNI` | Single line text | DNI/NIE/Pasaporte |
-| `Nationality` | Single line text | Nacionalidad |
-| `Room_ID` | Link → Rooms | Habitación actual |
+| `Full_Name` | Single line text | Full name |
+| `Email` | Email | Email address |
+| `Phone` | Phone | WhatsApp number with international prefix |
+| `ID_DNI` | Single line text | DNI/NIE/Passport |
+| `Nationality` | Single line text | Nationality |
+| `Room_ID` | Link → Rooms | Current room |
 | `Status` | Single select | Lead / Active / Checkout / Archive |
-| `Move_In_Date` | Date | Fecha de entrada |
-| `Drive_Folder_ID` | Single line text | ID de carpeta en Google Drive |
+| `Move_In_Date` | Date | Move-in date |
+| `Drive_Folder_ID` | Single line text | Google Drive folder ID |
 
 ---
 
-## 5. Leads / Candidatos
-_Tabla independiente; se convierte en Tenant al aprobarse_
+## 5. Leads / Applicants
+_Standalone table; becomes a Tenant once approved_
 
-| Campo | Tipo | Descripción |
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Lead_ID` | Formula | PK: LEAD-XXX |
-| `Full_Name` | Single line text | Nombre del candidato |
+| `Full_Name` | Single line text | Applicant's name |
 | `Email` | Email | |
 | `Phone` | Phone | |
 | `Employment` | Single select | Employed / Self-Employed / Unemployed / Student |
-| `Monthly_Income` | Currency | Ingresos mensuales declarados |
-| `Room_Interest_ID` | Link → Rooms | Habitación de interés |
-| `Score` | Number | 0-100 calculado por GAS lead_scoring |
-| `Status` | Single select | New / In-Review / Auto-Approved / Manual-Review / Rejected / Contrato-Enviado |
-| `References` | Number | Número de referencias aportadas |
-| `Has_Guarantor` | Checkbox | Tiene avalista |
-| `Raw_Data` | Long text | JSON del formulario original |
-| `Reviewed_By` | Single line text | Email del revisor manual |
-| `Created_At` | Date | Fecha de solicitud |
+| `Monthly_Income` | Currency | Declared monthly income |
+| `Room_Interest_ID` | Link → Rooms | Room of interest |
+| `Score` | Number | 0-100, calculated by the GAS lead_scoring script |
+| `Status` | Single select | New / In-Review / Auto-Approved / Manual-Review / Rejected / Contract-Sent (`Contrato-Enviado`) |
+| `References` | Number | Number of references provided |
+| `Has_Guarantor` | Checkbox | Has a guarantor |
+| `Raw_Data` | Long text | JSON of the original form |
+| `Reviewed_By` | Single line text | Email of the manual reviewer |
+| `Created_At` | Date | Application date |
 
 ---
 
-## 6. Contracts (Contratos)
-| Campo | Tipo | Descripción |
+## 6. Contracts
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Contract_ID` | Formula | PK: CONT-XXX |
 | `Tenant_ID` | Link → Tenants | FK |
 | `Room_ID` | Link → Rooms | FK |
-| `Start_Date` | Date | Fecha de inicio |
-| `End_Date` | Date | Fecha de vencimiento |
-| `Monthly_Rent` | Currency (EUR) | Renta mensual pactada |
-| `Deposit` | Currency (EUR) | Depósito en garantía |
-| `PDF_Link` | URL | Enlace al PDF firmado en Drive |
-| `Signed_Date` | Date | Fecha de firma efectiva |
+| `Start_Date` | Date | Start date |
+| `End_Date` | Date | Expiry date |
+| `Monthly_Rent` | Currency (EUR) | Agreed monthly rent |
+| `Deposit` | Currency (EUR) | Security deposit |
+| `PDF_Link` | URL | Link to the signed PDF in Drive |
+| `Signed_Date` | Date | Effective signing date |
 | `Status` | Single select | Draft / Signed / Expired / Terminated |
 
 ---
 
-## 7. Documents (Documentos)
-| Campo | Tipo | Descripción |
+## 7. Documents
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Document_ID` | Formula | PK: DOC-XXX |
 | `Tenant_ID` | Link → Tenants | FK |
 | `Type` | Single select | Contract / ID / Reference / Payslip / Insurance / Invoice |
-| `Drive_URL` | URL | Enlace en Google Drive |
-| `Filename` | Single line text | Nombre del archivo |
-| `Signed_Date` | Date | Fecha de firma (si aplica) |
-| `Expiry_Date` | Date | Fecha de caducidad (para IDs, seguros) |
+| `Drive_URL` | URL | Google Drive link |
+| `Filename` | Single line text | File name |
+| `Signed_Date` | Date | Signing date (if applicable) |
+| `Expiry_Date` | Date | Expiry date (for IDs, insurance) |
 | `Status` | Single select | Valid / Expired / Pending |
-| `Uploaded_At` | Date | Fecha de subida |
+| `Uploaded_At` | Date | Upload date |
 
 ---
 
-## 8. Incidents (Incidencias)
-| Campo | Tipo | Descripción |
+## 8. Incidents
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Incident_ID` | Formula | PK: INC-XXX |
 | `Room_ID` | Link → Rooms | FK |
-| `Tenant_ID` | Link → Tenants | FK (puede ser nulo si reporta gestor) |
-| `Description` | Long text | Descripción detallada |
+| `Tenant_ID` | Link → Tenants | FK (may be null if reported by the property manager) |
+| `Description` | Long text | Detailed description |
 | `Priority` | Single select | Low / Medium / High / Emergency |
 | `Status` | Single select | Open / In Progress / Resolved / Closed |
-| `Technician_ID` | Link → Technicians | Técnico asignado |
-| `SLA_Hours` | Number | Horas SLA según prioridad |
+| `Technician_ID` | Link → Technicians | Assigned technician |
+| `SLA_Hours` | Number | SLA hours according to priority |
 | `Source` | Single select | WhatsApp / Form / QR / Admin |
-| `Evidence` | Attachment | Fotos o vídeos adjuntos |
+| `Evidence` | Attachment | Attached photos or videos |
 | `Created_At` | DateTime | |
 | `Updated_At` | DateTime | |
-| `Resolved_At` | DateTime | Fecha/hora de resolución |
+| `Resolved_At` | DateTime | Resolution date/time |
 
 ---
 
 ## 9. Check-in / Checkout Records
-| Campo | Tipo | Descripción |
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Checkin_ID` | Formula | PK: CHKN-XXX |
 | `Tenant_ID` | Link → Tenants | FK |
 | `Room_ID` | Link → Rooms | FK |
 | `Type` | Single select | Check-in / Checkout |
-| `Date` | Date | Fecha efectiva |
-| `Notice_Date` | Date | Fecha en que se dio el aviso (para salidas) |
-| `Planned_Date` | Date | Fecha planificada de salida |
-| `Inspection_ID` | Link → Visual_Inspections | Inspección asociada |
-| `Charges_Total` | Currency (EUR) | Total cargos por daños |
-| `Deposit_Returned` | Currency (EUR) | Depósito devuelto al inquilino |
+| `Date` | Date | Effective date |
+| `Notice_Date` | Date | Date the notice was given (for move-outs) |
+| `Planned_Date` | Date | Planned move-out date |
+| `Inspection_ID` | Link → Visual_Inspections | Associated inspection |
+| `Charges_Total` | Currency (EUR) | Total charges for damages |
+| `Deposit_Returned` | Currency (EUR) | Deposit returned to the tenant |
 | `Status` | Single select | Scheduled / In-Progress / Complete |
-| `Notes` | Long text | Observaciones del gestor |
+| `Notes` | Long text | Property manager's notes |
 
 ---
 
-## 10. Inventory Master (Inventario maestro)
-| Campo | Tipo | Descripción |
+## 10. Inventory Master
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Item_ID` | Formula | PK: ITEM-XXX |
 | `Room_ID` | Link → Rooms | FK |
-| `Item_Name` | Single line text | Nombre del objeto |
+| `Item_Name` | Single line text | Item name |
 | `Category` | Single select | Furniture / Electronics / Fixtures / Linens / Appliances |
-| `Quantity` | Number | Cantidad en inventario |
+| `Quantity` | Number | Quantity in inventory |
 | `Condition` | Single select | Good / Worn / Damaged / Missing |
-| `Last_Inspected` | Date | Última verificación visual |
-| `Replacement_Cost` | Currency (EUR) | Coste de reposición estimado |
+| `Last_Inspected` | Date | Last visual check |
+| `Replacement_Cost` | Currency (EUR) | Estimated replacement cost |
 
 ---
 
-## 11. Visual Inspections (Inspecciones visuales)
-| Campo | Tipo | Descripción |
+## 11. Visual Inspections
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Inspection_ID` | Formula | PK: INSP-XXX |
 | `Room_ID` | Link → Rooms | FK |
 | `Tenant_ID` | Link → Tenants | FK |
 | `Type` | Single select | Check-in / Check-out |
-| `Date` | Date | Fecha de inspección |
-| `AI_Score` | Percent | Puntuación de estado (0-100) |
-| `Findings` | Long text | JSON con lista de hallazgos |
-| `Billable_Items` | Long text | JSON con cargos aplicables |
-| `Notes` | Long text | Resumen narrativo generado por IA |
-| `Photo_File_ID` | Single line text | ID del archivo en Drive |
+| `Date` | Date | Inspection date |
+| `AI_Score` | Percent | Condition score (0-100) |
+| `Findings` | Long text | JSON list of findings |
+| `Billable_Items` | Long text | JSON of applicable charges |
+| `Notes` | Long text | AI-generated narrative summary |
+| `Photo_File_ID` | Single line text | File ID in Drive |
 
 ---
 
-## 12. Payments / Charges (Pagos y cargos)
-| Campo | Tipo | Descripción |
+## 12. Payments / Charges
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Payment_ID` | Formula | PK: PAY-XXX |
 | `Tenant_ID` | Link → Tenants | FK |
-| `Amount` | Currency (EUR) | Importe |
-| `Date` | Date | Fecha |
+| `Amount` | Currency (EUR) | Amount |
+| `Date` | Date | Date |
 | `Type` | Single select | Rent / Deposit / Damage / Service / Refund |
 | `Status` | Single select | Pending / Paid / Overdue / Cancelled |
-| `Note` | Single line text | Referencia o descripción del cargo |
+| `Note` | Single line text | Reference or description of the charge |
 
 ---
 
-## 13. Technicians / Providers (Técnicos)
-| Campo | Tipo | Descripción |
+## 13. Technicians / Providers
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Tech_ID` | Formula | PK: TEC-XXX |
-| `Name` | Single line text | Nombre o razón social |
+| `Name` | Single line text | Name or company name |
 | `Specialty` | Single select | Plumbing / Electrical / General / Cleaning / HVAC / Locksmith |
-| `Phone` | Phone | Número de contacto (WhatsApp) |
+| `Phone` | Phone | Contact number (WhatsApp) |
 | `Email` | Email | |
-| `Active` | Checkbox | Disponible para asignación |
-| `Rating` | Number | Valoración media (1-5) |
-| `Current_Incidents` | Count | Rollup de incidencias abiertas asignadas |
-| `Notes` | Long text | Observaciones internas |
+| `Active` | Checkbox | Available for assignment |
+| `Rating` | Number | Average rating (1-5) |
+| `Current_Incidents` | Count | Rollup of assigned open incidents |
+| `Notes` | Long text | Internal notes |
 
 ---
 
-## 14. Messages / Comms Logs (Registro de comunicaciones)
-| Campo | Tipo | Descripción |
+## 14. Messages / Comms Logs
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Message_ID` | Formula | PK: MSG-XXX |
 | `Channel` | Single select | WhatsApp / Email / SMS / Voice |
 | `Direction` | Single select | Inbound / Outbound |
-| `Tenant_ID` | Link → Tenants | FK (si aplica) |
-| `Tech_ID` | Link → Technicians | FK (si aplica) |
-| `Body` | Long text | Texto del mensaje o transcripción |
-| `Template_Used` | Single line text | Nombre de la plantilla WA utilizada |
-| `Timestamp` | DateTime | Fecha y hora |
+| `Tenant_ID` | Link → Tenants | FK (if applicable) |
+| `Tech_ID` | Link → Technicians | FK (if applicable) |
+| `Body` | Long text | Message text or transcript |
+| `Template_Used` | Single line text | Name of the WA template used |
+| `Timestamp` | DateTime | Date and time |
 | `Status` | Single select | Sent / Delivered / Read / Failed |
-| `Scenario_ID` | Single line text | ID del escenario Make que lo generó |
-| `Correlation_Event` | Single line text | ID del evento que originó el mensaje |
+| `Scenario_ID` | Single line text | ID of the Make scenario that generated it |
+| `Correlation_Event` | Single line text | ID of the event that originated the message |
 
 ---
 
 ## 15. Daily / Weekly KPIs
-| Campo | Tipo | Descripción |
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `KPI_ID` | Formula | PK: KPI-XXX |
-| `Date` | Date | Fecha del snapshot |
-| `Occupancy_Rate` | Percent | Tasa de ocupación (%) |
-| `Monthly_Revenue` | Currency (EUR) | Ingresos del mes en curso |
-| `Open_Incidents` | Number | Incidencias abiertas |
-| `Resolved_This_Month` | Number | Incidencias resueltas en el mes |
-| `Avg_Lead_Score` | Number | Score medio de leads del mes |
-| `Conversion_Rate` | Percent | Tasa de conversión lead→contrato |
-| `Avg_Days_To_Close` | Number | Días medios desde lead hasta contrato |
-| `SLA_Compliance_Rate` | Percent | % incidencias resueltas dentro del SLA |
-| `Avg_Resolution_Hours` | Number | Horas medias de resolución |
-| `Pending_Payments` | Number | Pagos pendientes o vencidos |
-| `Outstanding_Balance` | Currency (EUR) | Saldo vencido total |
-| `Active_Checkouts` | Number | Salidas activas en proceso |
+| `Date` | Date | Snapshot date |
+| `Occupancy_Rate` | Percent | Occupancy rate (%) |
+| `Monthly_Revenue` | Currency (EUR) | Revenue for the current month |
+| `Open_Incidents` | Number | Open incidents |
+| `Resolved_This_Month` | Number | Incidents resolved this month |
+| `Avg_Lead_Score` | Number | Average lead score for the month |
+| `Conversion_Rate` | Percent | Lead-to-contract conversion rate |
+| `Avg_Days_To_Close` | Number | Average days from lead to contract |
+| `SLA_Compliance_Rate` | Percent | % of incidents resolved within SLA |
+| `Avg_Resolution_Hours` | Number | Average resolution hours |
+| `Pending_Payments` | Number | Pending or overdue payments |
+| `Outstanding_Balance` | Currency (EUR) | Total overdue balance |
+| `Active_Checkouts` | Number | Move-outs currently in progress |
 
 ---
 
-## 16. Audit Log (Registro de auditoría)
-| Campo | Tipo | Descripción |
+## 16. Audit Log
+| Field | Type | Description |
 | :--- | :--- | :--- |
 | `Log_ID` | Formula | PK: LOG-XXX |
-| `Timestamp` | DateTime | Fecha y hora exacta |
-| `Actor` | Single line text | Script o usuario que ejecutó la acción |
+| `Timestamp` | DateTime | Exact date and time |
+| `Actor` | Single line text | Script or user that performed the action |
 | `Action` | Single select | Create / Update / Delete / Sent / Error |
-| `Entity` | Single line text | Tabla afectada |
-| `Record_ID` | Single line text | ID del registro modificado |
-| `Payload` | Long text | JSON resumido del cambio o evento |
-| `Scenario_ID` | Single line text | ID del escenario Make (si aplica) |
+| `Entity` | Single line text | Affected table |
+| `Record_ID` | Single line text | ID of the modified record |
+| `Payload` | Long text | JSON summary of the change or event |
+| `Scenario_ID` | Single line text | ID of the Make scenario (if applicable) |
 
 ---
 
-## Relaciones clave
+## Key relationships
 
 ```
 Properties ──< Rooms ──< Beds

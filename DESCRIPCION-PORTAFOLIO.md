@@ -1,20 +1,20 @@
 # PORTFOLIO DESCRIPTION
 
 **Project:** PropertyOps AI
-**Status:** Final approval seal in force
-**Category:** CAT-04 — Business Web Applications
+**Status:** Under review (the approval seals are being re-issued for the current version)
+**Category:** Business web application
 **Public URL:** https://propertyops-ai-zeta.vercel.app
 **Repository:** https://github.com/Articrafter93/03-cat-01-s03-propertyops-ai
 
 ## Executive summary
-An executive "control-room" dashboard for managing rooms-for-rent operations end to end — from applicant intake to deposit return. It replaces a manual, scattered workflow (WhatsApp, spreadsheets, Drive folders) with a single operational panel showing real-time occupancy, collections, incidents and inspections.
+An executive "control-room" dashboard for managing rooms-for-rent operations end to end — from applicant intake to deposit return. It replaces a manual, scattered workflow (WhatsApp, spreadsheets, Drive folders) with a single operational panel showing occupancy, collections, incidents and inspections.
 
 ## Purpose and goals
 Give a property administrator one place to run the full rental cycle, with role-appropriate access for a maintenance technician, and give a technical evaluator a credible, genuinely interactive operations product rather than a static mockup.
 
 ## What it can do
 - Multi-role access enforced at a real boundary: an administrator sees everything; a maintenance technician is redirected (not just hidden) to only their assigned incidents.
-- Executive dashboard (KPIs, 30-day trend, activity feed), onboarding Kanban with lead scoring and optimistic approve/reject.
+- Executive dashboard (KPIs, 14-day occupancy trend, activity feed), onboarding Kanban with lead scoring and optimistic approve/reject.
 - Tenant files with tabs, rooms + inventory, incidents with SLA traffic-light + priority filter + expandable rows.
 - A 4-step checkout wizard that advances with data, and an inspection view with a drag before/after slider and an AI-score donut.
 - Bilingual EN/ES with English as the default and a live toggle.
@@ -27,11 +27,12 @@ Next.js 16 (App Router, React Server Components) reads a fully typed static seed
 - Next.js / TypeScript / Tailwind v4 / shadcn/ui / Recharts — libraries, no service cost
 - Playwright — smoke + verification, no cost
 - Vercel (hobby) — `GRATIS_INDEFINIDO` (deployment + public verification, no paid tier)
+- Better Stack (free plan) — `GRATIS_INDEFINIDO`: uptime monitor and error tracking (Better Stack Errors through the Sentry SDK)
 
-No database, no third-party API keys, no metered services — the demo runs indefinitely at zero cost.
+No database and no metered services. The only third-party key is the public error-tracking DSN, which ships in the browser by design; the demo runs indefinitely at zero cost.
 
 ## Integrations and external services
-None live. The multi-service automation layer (Make / Google Apps Script / WhatsApp / OpenAI / Drive) is documented as **target architecture**, not implemented as live integrations; the automations view represents it with seeded data and discloses this honestly in the UI. Data is fictitious (sandbox).
+Monitoring only: Better Stack checks uptime every 3 minutes and receives error reports, with names, contact details and record contents stripped before they leave the app. No business integration is live. The multi-service automation layer (Make / Google Apps Script / WhatsApp / OpenAI / Drive) is documented as **target architecture**, not implemented as live integrations; the automations view represents it with seeded data and discloses this honestly in the UI. Data is fictitious (sandbox).
 
 ## Evidence of final approval
 - Smoke test of the role boundary and the login/logout flow: `tests/smoke.spec.ts` (re-runnable against any deployment through `BASE_URL`)

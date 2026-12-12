@@ -6,7 +6,7 @@ import { signSessionValue, verifySessionValue } from '../lib/session-token.ts'
 
 const KEY = 'test-key-for-unit-tests-only-0123456789'
 const ADMIN = 'admin@propertyops.demo'
-const TECH = 'tecnico@propertyops.demo'
+const TECH = 'technician@propertyops.demo'
 
 function signatureOf(token) {
   return token.slice(token.lastIndexOf('.') + 1)

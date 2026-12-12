@@ -50,7 +50,9 @@ export default async function InquilinosPage() {
                   <TableRow key={tenant.id} className="hover:bg-muted/20">
                     <TableCell>
                       <div>
-                        <p className="text-sm font-medium text-foreground">{tenant.full_name}</p>
+                        <Link href={`/tenants/${tenant.id}`} className="text-sm font-medium text-foreground rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                          {tenant.full_name}
+                        </Link>
                         <p className="text-xs text-muted-foreground">{tenant.dni}</p>
                       </div>
                     </TableCell>
@@ -73,8 +75,13 @@ export default async function InquilinosPage() {
                     <TableCell><StatusBadge status={tenant.status} /></TableCell>
                     <TableCell className="text-xs text-muted-foreground">{fmtDate(tenant.move_in_date, locale)}</TableCell>
                     <TableCell>
-                      <Link href={`/tenants/${tenant.id}`} className="p-1.5 rounded-md hover:bg-muted inline-flex">
-                        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+                      <Link
+                        href={`/tenants/${tenant.id}`}
+                        aria-label={t.openFile.replace("{name}", tenant.full_name)}
+                        title={t.openFile.replace("{name}", tenant.full_name)}
+                        className="p-1.5 rounded-md hover:bg-muted inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                       </Link>
                     </TableCell>
                   </TableRow>

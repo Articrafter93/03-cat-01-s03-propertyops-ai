@@ -31,9 +31,9 @@ const INVENTORY: Record<string, { item: string; qty: number; condition: "Bien" |
 };
 
 const conditionIcon = {
-  Bien: { icon: Check, color: "text-green-600" },
-  Deteriorado: { icon: Minus, color: "text-amber-600" },
-  Faltante: { icon: X, color: "text-red-600" },
+  Bien: { icon: Check, color: "text-green-700" },
+  Deteriorado: { icon: Minus, color: "text-amber-700" },
+  Faltante: { icon: X, color: "text-red-700" },
 };
 
 export async function generateStaticParams() {

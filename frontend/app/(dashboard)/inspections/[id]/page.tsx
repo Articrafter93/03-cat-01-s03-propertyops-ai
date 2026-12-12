@@ -31,10 +31,11 @@ export default async function InspectionDetailPage({ params }: { params: Promise
   const room = rooms.find((r) => r.id === insp.room_id);
   const tenant = insp.tenant_id ? tenants.find((tn) => tn.id === insp.tenant_id) : null;
   const totalCharges = insp.billable_items.reduce((s, i) => s + i.total, 0);
+  const typeLabel = (dict.statuses as Record<string, string>)[insp.type] ?? insp.type;
 
   return (
     <>
-      <TopBar title={t.detailTitle.replace("{id}", insp.id)} subtitle={`${insp.type} · ${t.roomPrefix} ${room?.number} · ${fmtDate(insp.date, locale)}`} />
+      <TopBar title={t.detailTitle.replace("{id}", insp.id)} subtitle={`${typeLabel} · ${t.roomPrefix} ${room?.number} · ${fmtDate(insp.date, locale)}`} />
       <main className="flex-1 overflow-y-auto p-6 bg-background">
         <Link href="/inspections" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-4 transition-colors">
           <ArrowLeft className="w-3.5 h-3.5" /> {t.detailBack}
@@ -51,12 +52,13 @@ export default async function InspectionDetailPage({ params }: { params: Promise
                   {insp.ai_score >= 80 ? t.stateExcellent : insp.ai_score >= 60 ? t.stateAcceptable : t.stateNeedsAttention}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">{(insp.findings.length !== 1 ? t.findingDetectedPlural : t.findingDetectedSingular).replace("{n}", String(insp.findings.length))}</p>
+                <p className="text-[10px] text-muted-foreground mt-1.5">{t.scoreDisclosure}</p>
               </div>
             </div>
             <Separator className="mb-4" />
             <div className="space-y-2 text-xs">
               <div className="flex justify-between"><span className="text-muted-foreground">{t.rowRoom}</span><span className="font-medium">{t.roomPrefix} {room?.number} ({room ? dict.seedContent.roomType[room.type] ?? room.type : ""})</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">{t.rowType}</span><span className="font-medium">{insp.type}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">{t.rowType}</span><span className="font-medium">{typeLabel}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">{t.rowDate}</span><span>{fmtDate(insp.date, locale)}</span></div>
               {tenant && <div className="flex justify-between"><span className="text-muted-foreground">{t.rowTenant}</span><span>{tenant.full_name}</span></div>}
             </div>
@@ -72,7 +74,7 @@ export default async function InspectionDetailPage({ params }: { params: Promise
           <div className="lg:col-span-2 space-y-4">
             <Card className="p-5 shadow-none border border-border">
               <h3 className="text-sm font-semibold text-foreground mb-3">{t.comparatorTitle}</h3>
-              <BeforeAfterSlider />
+              <BeforeAfterSlider inspectionType={insp.type} />
             </Card>
 
             {insp.findings.length > 0 ? (

@@ -22,6 +22,11 @@ const classMap: Record<string, string> = {
   Firmado: "bg-green-50 text-green-700 border-green-200",
   Borrador: "bg-gray-100 text-gray-600 border-gray-200",
   Vencido: "bg-red-50 text-red-700 border-red-200",
+  /* Inspection type */
+  "Check-in": "bg-sky-50 text-sky-700 border-sky-200",
+  "Check-out": "bg-orange-50 text-orange-700 border-orange-200",
+  /* Tenant documents */
+  "En archivo": "bg-slate-50 text-slate-600 border-slate-200",
   /* Payment */
   Pagado: "bg-green-50 text-green-700 border-green-200",
   Pendiente: "bg-amber-50 text-amber-700 border-amber-200",

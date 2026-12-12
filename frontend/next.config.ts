@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 // Per-build key for the demo session cookie signature. Listed under `env` below, so Next replaces
 // process.env.DEMO_SESSION_SECRET with this literal at compile time, in the only module that reads
@@ -30,7 +31,8 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  // Error reports go from the browser to Better Stack Errors (Sentry protocol ingest).
+  "connect-src 'self' https://*.betterstackdata.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -64,4 +66,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Error tracking (Better Stack Errors, through the Sentry SDK). Build-time options only: no source
+// map upload and no release management, so the build needs no Sentry account or token, and no
+// telemetry is sent about the build itself.
+export default withSentryConfig(nextConfig, {
+  silent: true,
+  telemetry: false,
+  sourcemaps: { disable: true },
+  release: { create: false, finalize: false },
+});

@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "PropertyOps AI — Property Rental Operations",
-  description: "No-code + AI platform for end-to-end operations of rooms for rent",
+  description: "Operations dashboard for room-rental management: onboarding, tenants, incidents, inspections and checkout",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

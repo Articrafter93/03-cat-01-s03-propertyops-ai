@@ -15,7 +15,7 @@ import { test, expect } from '@playwright/test'
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:3000'
 const ADMIN = { email: 'admin@propertyops.demo', password: 'Demo1234!' }
-const TECH = { email: 'tecnico@propertyops.demo', password: 'Demo1234!' }
+const TECH = { email: 'technician@propertyops.demo', password: 'Demo1234!' }
 
 async function login(page, { email, password }: { email: string; password: string }) {
   await page.goto(`${BASE}/login`)
@@ -49,10 +49,24 @@ test('technician logs in scoped to /incidents', async ({ page }) => {
   await expect(page.getByText('My Incidents')).toBeVisible()
 })
 
-test('technician is redirected away from admin-only /dashboard', async ({ page }) => {
+test('technician is redirected away from admin-only /dashboard and told why', async ({ page }) => {
   await login(page, TECH)
   await page.goto(`${BASE}/dashboard`)
+  await expect(page).toHaveURL(/\/incidents\?denied=1$/)
+  await expect(page.getByRole('status').filter({ hasText: 'That page is for administrators' })).toBeVisible()
+})
+
+test('technician opening the home page lands on incidents without a notice', async ({ page }) => {
+  await login(page, TECH)
+  await page.goto(`${BASE}/`)
   await expect(page).toHaveURL(/\/incidents$/)
+  await expect(page.getByText('That page is for administrators')).toHaveCount(0)
+})
+
+test('a protected page without a session opens the login with a reason', async ({ page }) => {
+  await page.goto(`${BASE}/tenants`)
+  await expect(page).toHaveURL(/\/login\?reason=signin$/)
+  await expect(page.getByRole('status').filter({ hasText: 'Sign in to open that page' })).toBeVisible()
 })
 
 test('logout returns to /login', async ({ page }) => {

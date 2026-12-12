@@ -71,20 +71,23 @@ export function getRoomInspections(roomId: string) {
   return inspections.filter((i) => i.room_id === roomId);
 }
 
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(amount);
+/**
+ * Occupancy from the rooms table itself: occupied ÷ total. The dashboard KPI and /rooms
+ * both read it, so they cannot disagree about a room in maintenance (it counts in the
+ * total but not as occupied).
+ */
+export function occupancySnapshot(roomList: Room[] = rooms) {
+  const total = roomList.length;
+  const occupied = roomList.filter((r) => r.status === "Occupied").length;
+  const available = roomList.filter((r) => r.status === "Available").length;
+  const maintenance = roomList.filter((r) => r.status === "Maintenance").length;
+  const rate = total === 0 ? 0 : Math.round((occupied / total) * 1000) / 10;
+  return { total, occupied, available, maintenance, rate };
 }
 
-export function formatDate(dateStr: string): string {
-  return new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(dateStr));
-}
-
-export function formatRelativeTime(dateStr: string): string {
-  const diff = NOW.getTime() - new Date(dateStr).getTime();
-  const hours = Math.floor(diff / (1000 * 60 * 60));
-  const days = Math.floor(hours / 24);
-  if (days > 1) return `hace ${days} días`;
-  if (days === 1) return "hace 1 día";
-  if (hours > 1) return `hace ${hours} horas`;
-  return "hace menos de 1 hora";
+/** Unresolved incidents split by state; the dashboard KPI and the sidebar badge share it. */
+export function incidentCounts(list: Incident[] = incidents) {
+  const open = list.filter((i) => i.status === "Abierta").length;
+  const inProcess = list.filter((i) => i.status === "En Proceso").length;
+  return { open, inProcess, unresolved: open + inProcess };
 }

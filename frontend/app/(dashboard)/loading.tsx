@@ -8,7 +8,7 @@ export default function DashboardLoading() {
       </div>
       {/* Content skeleton */}
       <main className="flex-1 overflow-y-auto p-6 bg-background space-y-4">
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-24 bg-muted rounded-lg" />
           ))}
