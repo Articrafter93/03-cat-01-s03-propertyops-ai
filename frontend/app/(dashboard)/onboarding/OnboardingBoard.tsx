@@ -63,7 +63,7 @@ export function OnboardingBoard({ leads, locale }: { leads: Lead[]; locale: Loca
     <>
       {/* Stats row (reflects manual decisions live) */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-6 text-sm text-muted-foreground">
-        {/* Each separator travels with the item after it, so a wrapped line never starts or ends on a dot. */}
+        {/* Each separator travels with the item after it: a wrapped line never ends on a dangling dot and starts with it, like a bullet. */}
         <span className="font-medium text-foreground">{count(allLeads, t.statsTotalSingular, t.statsTotal)}</span>
         <span className="text-green-700"><span aria-hidden="true" className="mr-4 text-muted-foreground">·</span>{count(approvedCount, t.statsApprovedSingular, t.statsApproved)}</span>
         <span className="text-amber-700"><span aria-hidden="true" className="mr-4 text-muted-foreground">·</span>{count(underReviewCount, t.statsUnderReviewSingular, t.statsUnderReview)}</span>
